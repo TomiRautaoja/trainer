@@ -57,6 +57,8 @@
 
   main { max-width: 640px; margin: 0 auto; padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .section-title { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 20px 4px 8px; }
+  .form-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
 
   /* ---------- FORM ELEMENTS ---------- */
   .field { display: block; margin-bottom: 14px; }
@@ -83,15 +85,19 @@
   .row { display: flex; gap: 12px; }
   .row > * { flex: 1; min-width: 0; }
   .row > .btn { flex: 0 0 auto; }
+  .hint { color: var(--muted); font-size: 0.8rem; margin: 6px 0 0; }
 
   /* ---------- BUTTONS ---------- */
   button { font: inherit; cursor: pointer; touch-action: manipulation; }
   .btn { border: none; border-radius: 12px; padding: 12px 16px; font-weight: 600; background: var(--tint); color: var(--accent); }
   .btn.primary { display: block; width: 100%; padding: 15px; margin-top: 8px; font-size: 1.05rem; background: var(--accent); color: var(--on-accent); }
+  .btn.primary .sub { display: block; font-size: 0.8rem; font-weight: 500; opacity: 0.85; }
   .btn.ghost { background: transparent; padding: 10px 0; }
   .btn.danger { background: transparent; color: var(--danger); }
   .btn.wide { display: block; width: 100%; margin-top: 6px; }
   .btn.small { padding: 8px 12px; font-size: 0.9rem; }
+  .btn.quiet { background: transparent; color: var(--muted); padding: 8px 10px; font-size: 0.85rem; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
   /* Button that looks like a dropdown and opens the picker */
   .picker-btn {
@@ -115,6 +121,7 @@
     flex: 0 0 42px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
     background: transparent; color: var(--muted); font-size: 0.85rem; font-weight: 600;
   }
+  .icon:disabled { opacity: 0.3; }
   .icon.on { background: var(--tint); color: var(--accent); border-color: transparent; }
   .icon.check { color: var(--accent); font-size: 1.15rem; }
   .icon.danger { color: var(--danger); }
@@ -136,12 +143,14 @@
   .last-note { color: var(--muted); font-size: 0.9rem; font-style: italic; margin-top: 2px; }
 
   /* ---------- TAGS & ENTRIES ---------- */
-  .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; white-space: nowrap; }
   .tag.legs  { background: var(--legs-bg);  color: var(--legs-fg); }
   .tag.arms  { background: var(--arms-bg);  color: var(--arms-fg); }
   .tag.upper { background: var(--upper-bg); color: var(--upper-fg); }
   .tag.other { background: var(--other-bg); color: var(--other-fg); }
   .tag.draft { background: var(--tint); color: var(--accent); }
+  .tag.aux { background: var(--other-bg); color: var(--other-fg); }
+  .tag.active { background: var(--accent); color: var(--on-accent); }
   .day-title { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
   .entry { display: block; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid var(--border); padding: 12px 0; color: inherit; }
   .entry:first-of-type { border-top: none; }
@@ -153,15 +162,42 @@
   .seg { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
   .seg button { flex: 1; border: none; background: none; padding: 10px 4px; border-radius: 9px; color: var(--muted); font-weight: 600; }
   .seg button.active { background: var(--tint); color: var(--accent); }
+  .seg.tight button { padding: 8px 2px; font-size: 0.8rem; }
 
-  /* ---------- EXERCISES TAB ---------- */
+  /* ---------- LOG: WORKOUT CHECKLIST ---------- */
+  #logForm { scroll-margin-top: 70px; }
+  .wk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+  .wk-name { font-size: 1.3rem; font-weight: 700; }
+  .check-row { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border); }
+  .wk-head + .check-row, .label + .check-row { border-top: none; }
+  .check-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: none; color: inherit; padding: 13px 2px; font-size: 1.05rem; font-weight: 600; }
+  .check-main .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .check-row.cur .check-main { color: var(--accent); }
+  .st { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+  .st.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .st.prog { border-color: var(--accent); background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); }
+  .skipped { color: var(--muted); font-size: 0.9rem; padding: 10px 2px; border-top: 1px solid var(--border); }
+  .skipped button { background: none; border: none; color: var(--accent); font-weight: 600; padding: 2px 4px; text-decoration: underline; }
+  .form-ex { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .form-ex-name { font-size: 1.25rem; font-weight: 700; }
+  .form-ex .tag { margin-left: 4px; }
+
+  /* ---------- PROGRAM TAB ---------- */
+  .prog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .prog-name { font-size: 1.15rem; font-weight: 700; }
+  .wrow { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border); padding: 6px 0; }
+  .prog-head + .wrow, .label + .wrow { border-top: none; }
+  .wmain { flex: 1; min-width: 0; text-align: left; background: none; border: none; color: inherit; padding: 6px 0; font-size: 1rem; }
+  .wmain .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wmain .tag { margin-left: 6px; }
+  .num { color: var(--muted); font-weight: 600; margin-right: 4px; }
   .group-head { margin-bottom: 6px; }
   .group-head .tag { margin-left: 0; font-size: 0.8rem; }
   .exrow { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
-  .exrow:first-of-type { border-top: none; }
+  .group-head + .exrow, .label + .exrow { border-top: none; }
   .exname { flex: 1 1 100%; font-weight: 600; }
   .exctrl { display: flex; gap: 8px; width: 100%; }
-  .exctrl select { flex: 1; }
+  .exctrl select { flex: 1; min-width: 0; }
 
   /* ---------- BOTTOM TAB BAR ---------- */
   nav.tabs {
@@ -185,8 +221,9 @@
   .picker-head { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 14px 0 12px; }
   .picker-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .picker-title h2 { margin: 0; font-size: 1.2rem; }
+  .picker-head .seg { margin-bottom: 10px; }
   .newex { background: var(--tint); border-radius: 12px; padding: 12px; margin-top: 10px; }
-  .newex input { margin-bottom: 10px; }
+  .newex input, .newex > select { margin-bottom: 10px; }
   .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
   .pick-recent {
     display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
@@ -199,8 +236,11 @@
     text-align: left; background: none; border: none; border-top: 1px solid var(--border);
     padding: 14px 6px; color: var(--text); font-size: 1.05rem;
   }
-  .pick-row:first-child { border-top: none; }
+  .pick-row:first-child, .group-head + .pick-row { border-top: none; }
   .pick-recent.sel, .pick-row.sel { background: var(--tint); border-color: var(--accent); border-radius: 12px; }
+  .lib-in { color: var(--accent); font-weight: 600; font-size: 0.85rem; flex: none; }
+  .lib-add { color: var(--muted); font-weight: 600; font-size: 0.85rem; flex: none; }
+  .lib-filter { margin-bottom: 14px; }
 
   /* ---------- PROGRESS ---------- */
   .readout { font-weight: 600; min-height: 1.4em; margin-bottom: 6px; }
@@ -243,6 +283,7 @@
   <!-- LOG -->
   <section id="tab-log" class="tab">
     <div id="reminder"></div>
+    <div id="logTop"></div>
     <div id="logForm" class="card"></div>
     <div class="card">
       <div class="day-title">Today</div>
@@ -264,9 +305,9 @@
     <div id="progressContent"></div>
   </section>
 
-  <!-- EXERCISES -->
-  <section id="tab-exercises" class="tab hidden">
-    <div id="exercisesContent"></div>
+  <!-- PROGRAM -->
+  <section id="tab-program" class="tab hidden">
+    <div id="programContent"></div>
   </section>
 
   <!-- EXPORT -->
@@ -307,7 +348,7 @@
   <button data-tab="log">Log</button>
   <button data-tab="history">History</button>
   <button data-tab="progress">Progress</button>
-  <button data-tab="exercises">Exercises</button>
+  <button data-tab="program">Program</button>
   <button data-tab="export">Export</button>
 </nav>
 
@@ -330,14 +371,19 @@
         <h2 id="pickerTitle">Choose exercise</h2>
         <button id="pickerClose" class="btn ghost">Close</button>
       </div>
+      <div id="pickerViewSeg" class="seg">
+        <button data-pview="my">My exercises</button>
+        <button data-pview="library">Library</button>
+      </div>
       <div class="row">
         <input id="pickerSearch" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search">
         <button id="pickerNewBtn" class="btn">+ New</button>
       </div>
       <div id="pickerNew" class="newex hidden">
         <input id="pickerNewName" placeholder="New exercise name" maxlength="60" autocomplete="off" enterkeyhint="done">
+        <select id="pickerNewMuscle"></select>
         <div class="row">
-          <select id="pickerNewGroup"></select>
+          <select id="pickerNewEquip"></select>
           <button id="pickerNewAdd" class="btn">Add</button>
         </div>
         <button id="pickerNewCancel" class="btn ghost">Cancel</button>
@@ -353,16 +399,115 @@
 // =====================================================================
 // SETTINGS
 // =====================================================================
-const APP_VERSION = "1.2";
-const STORAGE_KEY = "workoutLogger";
-const SAFETY_KEY = "workoutLogger_beforeRestore";
+const APP_VERSION = "1.3";
+const STORAGE_KEY = "workoutLogger_v2";             // new key = one-time fresh start
+const SAFETY_KEY = "workoutLogger_v2_beforeRestore";
 const GROUPS = ["Legs", "Arms", "Upper body", "Other"];
 const GROUP_CLASS = { "Legs": "legs", "Arms": "arms", "Upper body": "upper", "Other": "other" };
+const GROUP_MUSCLES = {
+  "Legs": ["Quads", "Hamstrings", "Glutes", "Adductors", "Calves"],
+  "Arms": ["Biceps", "Triceps", "Forearms"],
+  "Upper body": ["Chest", "Lats", "Upper back", "Lower back", "Traps", "Shoulders"],
+  "Other": ["Core", "Full body"]
+};
+const EQUIPMENT = ["Barbell", "EZ bar", "Trap bar", "Dumbbell", "Kettlebell", "Machine", "Smith machine", "Cable", "Bodyweight"];
 const RECENT_COUNT = 10;   // exercises shown under "Recent"
 const DEFAULT_SETS = 3;    // empty set rows in a new entry
 const WEIGHT_STEP = 1.25;  // kg per −/+ tap
 const BACKUP_DAYS = 7;     // reminder after this many days
 const RANGES = [["4w", "4 weeks", 4], ["12w", "12 weeks", 12], ["6m", "6 months", 26], ["all", "All", null]];
+
+// =====================================================================
+// EXERCISE LIBRARY
+// Each line: [movement, equipment variants...]. Each variant becomes one
+// exercise, e.g. "Bench Press (Barbell)". "Cable (rope)" -> "(Cable, rope)".
+// =====================================================================
+const LIB_SRC = {
+  "Quads": [
+    ["Back Squat", "Barbell"], ["Front Squat", "Barbell"], ["Squat", "Smith machine"],
+    ["Goblet Squat", "Dumbbell", "Kettlebell"], ["Hack Squat", "Machine"], ["Belt Squat", "Machine"],
+    ["Leg Press", "Machine"], ["Leg Extension", "Machine"],
+    ["Bulgarian Split Squat", "Dumbbell", "Barbell", "Bodyweight"],
+    ["Walking Lunge", "Dumbbell", "Barbell"], ["Reverse Lunge", "Dumbbell", "Barbell"],
+    ["Step-up", "Dumbbell"], ["Pistol Squat", "Bodyweight"]
+  ],
+  "Hamstrings": [
+    ["Romanian Deadlift", "Barbell", "Dumbbell"], ["Single-Leg Romanian Deadlift", "Dumbbell"],
+    ["Stiff-Leg Deadlift", "Barbell"], ["Good Morning", "Barbell"],
+    ["Lying Leg Curl", "Machine"], ["Seated Leg Curl", "Machine"], ["Nordic Hamstring Curl", "Bodyweight"]
+  ],
+  "Glutes": [
+    ["Deadlift", "Barbell"], ["Sumo Deadlift", "Barbell"], ["Trap Bar Deadlift", "Trap bar"], ["Rack Pull", "Barbell"],
+    ["Hip Thrust", "Barbell", "Machine", "Smith machine"], ["Glute Bridge", "Barbell", "Bodyweight"],
+    ["Cable Pull-through", "Cable"], ["Glute Kickback", "Cable", "Machine"], ["Hip Abduction", "Machine"]
+  ],
+  "Adductors": [["Hip Adduction", "Machine"]],
+  "Calves": [
+    ["Standing Calf Raise", "Machine", "Smith machine"], ["Seated Calf Raise", "Machine"],
+    ["Leg Press Calf Raise", "Machine"], ["Single-Leg Calf Raise", "Dumbbell", "Bodyweight"]
+  ],
+  "Chest": [
+    ["Bench Press", "Barbell", "Dumbbell", "Smith machine"],
+    ["Incline Bench Press", "Barbell", "Dumbbell", "Smith machine"],
+    ["Decline Bench Press", "Barbell"], ["Chest Press", "Machine"], ["Incline Chest Press", "Machine"],
+    ["Fly", "Dumbbell"], ["Incline Fly", "Dumbbell"], ["Cable Fly", "Cable"], ["Low-to-High Cable Fly", "Cable"],
+    ["Pec Deck", "Machine"], ["Push-up", "Bodyweight"], ["Dip", "Bodyweight"]
+  ],
+  "Lats": [
+    ["Pull-up", "Bodyweight"], ["Chin-up", "Bodyweight"], ["Lat Pulldown", "Cable"],
+    ["Close-Grip Lat Pulldown", "Cable"], ["Single-Arm Lat Pulldown", "Cable"],
+    ["Straight-Arm Pulldown", "Cable"], ["Pullover", "Dumbbell"]
+  ],
+  "Upper back": [
+    ["Bent-over Row", "Barbell"], ["Pendlay Row", "Barbell"], ["T-Bar Row", "Barbell"], ["Seal Row", "Barbell"],
+    ["One-Arm Row", "Dumbbell"], ["Chest-Supported Row", "Dumbbell", "Machine"],
+    ["Seated Cable Row", "Cable"], ["Seated Row", "Machine"], ["Inverted Row", "Bodyweight"]
+  ],
+  "Lower back": [["Back Extension", "Bodyweight"]],
+  "Traps": [["Shrug", "Barbell", "Dumbbell", "Machine"]],
+  "Shoulders": [
+    ["Overhead Press", "Barbell"], ["Push Press", "Barbell"],
+    ["Shoulder Press", "Dumbbell", "Machine", "Smith machine"], ["Arnold Press", "Dumbbell"],
+    ["Landmine Press", "Barbell"], ["Front Raise", "Dumbbell", "Cable"],
+    ["Lateral Raise", "Dumbbell", "Cable", "Machine"], ["Upright Row", "Barbell", "Cable"],
+    ["Rear Delt Fly", "Dumbbell", "Cable"], ["Reverse Pec Deck", "Machine"], ["Face Pull", "Cable"]
+  ],
+  "Biceps": [
+    ["Biceps Curl", "Barbell", "EZ bar", "Dumbbell", "Cable"], ["Hammer Curl", "Dumbbell", "Cable"],
+    ["Incline Curl", "Dumbbell"], ["Preacher Curl", "EZ bar", "Dumbbell", "Machine"],
+    ["Concentration Curl", "Dumbbell"], ["Bayesian Curl", "Cable"]
+  ],
+  "Triceps": [
+    ["Triceps Pushdown", "Cable (bar)", "Cable (rope)"], ["Overhead Triceps Extension", "Cable", "Dumbbell"],
+    ["Skull Crusher", "EZ bar", "Dumbbell"], ["Close-Grip Bench Press", "Barbell"],
+    ["Triceps Kickback", "Dumbbell"], ["Triceps Extension", "Machine"], ["Bench Dip", "Bodyweight"]
+  ],
+  "Forearms": [["Wrist Curl", "Barbell", "Dumbbell"], ["Reverse Wrist Curl", "Dumbbell"], ["Reverse Curl", "EZ bar"]],
+  "Core": [
+    ["Crunch", "Bodyweight"], ["Cable Crunch", "Cable"], ["Ab Crunch", "Machine"], ["Decline Sit-up", "Bodyweight"],
+    ["Hanging Leg Raise", "Bodyweight"], ["Hanging Knee Raise", "Bodyweight"], ["Captain's Chair Leg Raise", "Bodyweight"],
+    ["Lying Leg Raise", "Bodyweight"], ["Ab Wheel Rollout", "Bodyweight"], ["Russian Twist", "Bodyweight"],
+    ["Dead Bug", "Bodyweight"], ["Pallof Press", "Cable"], ["Cable Woodchop", "Cable"]
+  ],
+  "Full body": [["Kettlebell Swing", "Kettlebell"], ["Power Clean", "Barbell"], ["Thruster", "Barbell"], ["Turkish Get-up", "Kettlebell"]]
+};
+
+const MUSCLE_GROUP = {};
+for (const g of GROUPS) for (const m of GROUP_MUSCLES[g]) MUSCLE_GROUP[m] = g;
+
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const LIBRARY = [];
+for (const [muscle, list] of Object.entries(LIB_SRC)) {
+  for (const [move, ...variants] of list) {
+    for (const v of variants) {
+      const m = v.match(/^(.+?) \((.+)\)$/);
+      const equipment = m ? m[1] : v;
+      const name = `${move} (${m ? `${m[1]}, ${m[2]}` : v})`;
+      LIBRARY.push({ libId: slug(name), name, muscle, group: MUSCLE_GROUP[muscle], equipment, bw: equipment === "Bodyweight" });
+    }
+  }
+}
+const LIB_BY_ID = Object.fromEntries(LIBRARY.map(l => [l.libId, l]));
 
 // =====================================================================
 // SMALL HELPERS
@@ -418,31 +563,41 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // STORAGE
 // =====================================================================
 function defaultData() {
-  const starters = [
-    ["Squat", "Legs"], ["Deadlift", "Legs"], ["Romanian Deadlift", "Legs"], ["Leg Press", "Legs"],
-    ["Biceps Curl", "Arms"], ["Triceps Pushdown", "Arms"],
-    ["Bench Press", "Upper body"], ["Overhead Press", "Upper body"],
-    ["Barbell Row", "Upper body"], ["Pull-up", "Upper body"],
-    ["Hanging Leg Raise", "Other"]
-  ];
   return {
-    schema: 1,
-    nextId: starters.length + 1,
-    exercises: starters.map(([name, group], i) => ({ id: i + 1, name, group, removed: false })),
+    schema: 2,
+    nextId: 1,
+    exercises: [],        // "My exercises" (removed ones are hidden but kept)
+    programs: [],         // { id, name, archived, workouts: [{ id, name, removed, exerciseIds }] }
+    activeProgramId: null,
+    session: null,        // running workout: { id, programId, workoutId, date, started, skipped }
+    lastStarted: {},      // programId -> workoutId last started (for rotation)
     entries: [],
-    draftId: null,       // entry currently open in the Log tab
-    lastBackup: null,    // timestamp of the last backup
-    lastChange: null     // timestamp of the last change
+    draftId: null,        // entry currently open in the Log tab
+    lastBackup: null,
+    lastChange: null
   };
 }
 
 // Fills in missing fields so older or imported data always has the expected shape
 function normalize(d) {
-  d.exercises = Array.isArray(d.exercises) ? d.exercises : [];
-  d.entries = Array.isArray(d.entries) ? d.entries : [];
+  const arr = v => Array.isArray(v) ? v : [];
+  d.exercises = arr(d.exercises);
+  d.entries = arr(d.entries);
+  d.programs = arr(d.programs);
   for (const x of d.exercises) {
     x.removed = !!x.removed;
     if (!GROUPS.includes(x.group)) x.group = "Other";
+    x.libId ??= null; x.muscle ??= null; x.equipment ??= null; x.bw = !!x.bw;
+  }
+  for (const p of d.programs) {
+    p.archived = !!p.archived;
+    p.name = typeof p.name === "string" ? p.name : "Program";
+    p.workouts = arr(p.workouts);
+    for (const w of p.workouts) {
+      w.removed = !!w.removed;
+      w.name = typeof w.name === "string" ? w.name : "Workout";
+      w.exerciseIds = arr(w.exerciseIds);
+    }
   }
   for (const e of d.entries) {
     e.sets = Array.isArray(e.sets)
@@ -450,11 +605,24 @@ function normalize(d) {
       : [];
     e.note = typeof e.note === "string" ? e.note : "";
     e.weight ??= null; e.target ??= null; e.created ??= null;
+    e.programId ??= null; e.workoutId ??= null; e.sessionId ??= null; e.aux = !!e.aux;
   }
-  const maxId = Math.max(0, ...d.exercises.map(x => x.id), ...d.entries.map(e => e.id));
-  d.nextId = Math.max(d.nextId || 1, maxId + 1);
-  d.schema = 1;
+  const ids = [0,
+    ...d.exercises.map(x => x.id), ...d.entries.map(e => e.id), ...d.entries.map(e => e.sessionId || 0),
+    ...d.programs.map(p => p.id), ...d.programs.flatMap(p => p.workouts.map(w => w.id))];
+  if (d.session) ids.push(d.session.id);
+  d.nextId = Math.max(d.nextId || 1, Math.max(...ids.filter(Number.isFinite)) + 1);
+  d.schema = 2;
   d.lastBackup ??= null; d.lastChange ??= null;
+  d.lastStarted = d.lastStarted && typeof d.lastStarted === "object" ? d.lastStarted : {};
+  const ap = d.programs.find(p => p.id === d.activeProgramId);
+  if (!ap || ap.archived) d.activeProgramId = null;
+  if (d.session && (typeof d.session !== "object" || !d.programs.some(p => p.id === d.session.programId))) d.session = null;
+  if (d.session) {
+    d.session.skipped = arr(d.session.skipped);
+    d.session.started ??= localTimestamp();
+    d.session.date ??= localDate();
+  }
   if (d.draftId != null && !d.entries.some(e => e.id === d.draftId)) d.draftId = null;
   return d;
 }
@@ -507,11 +675,32 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 // DATA HELPERS
 // =====================================================================
 const exById = id => data.exercises.find(x => x.id === id);
+const myByLib = libId => data.exercises.find(x => x.libId === libId);
+const progById = id => data.programs.find(p => p.id === id);
+const workoutById = (pid, wid) => progById(pid)?.workouts.find(w => w.id === wid);
+const liveWorkouts = p => p ? p.workouts.filter(w => !w.removed) : [];
 const filledSets = e => e.sets.filter(s => s.reps != null);       // empty rows are ignored
 const effWeight = (e, s) => (s.weight != null ? s.weight : e.weight); // per-set override wins
 const sortKey = e => `${e.date} ${e.created || ""}`;
 const byNewest = (a, b) => sortKey(b).localeCompare(sortKey(a));
 const byOldest = (a, b) => sortKey(a).localeCompare(sortKey(b));
+
+function activeProgram() {
+  const p = progById(data.activeProgramId);
+  return p && !p.archived ? p : null;
+}
+
+function nextWorkout(p) {   // the workout after the last one started
+  const ws = liveWorkouts(p);
+  if (!ws.length) return null;
+  const i = ws.findIndex(w => w.id === data.lastStarted[p.id]);
+  return ws[(i + 1) % ws.length];
+}
+
+function workoutLabel(e) {
+  const w = workoutById(e.programId, e.workoutId);
+  return w ? w.name : null;
+}
 
 function lastUsed() {   // { exerciseId: sortKey of its most recent entry }
   const map = {};
@@ -524,12 +713,15 @@ function lastUsed() {   // { exerciseId: sortKey of its most recent entry }
 
 let stickyDate = null;   // past date kept between exercises (memory only, resets on reopen)
 
-function newEntry(exerciseId = null) {
+function newEntry(exerciseId = null, aux = false) {
+  const s = data.session;
   return {
-    id: null, exerciseId, date: stickyDate || localDate(),
+    id: null, exerciseId, date: s ? s.date : (stickyDate || localDate()),
     weight: null, target: null,
     sets: Array.from({ length: DEFAULT_SETS }, () => ({ reps: null, weight: null })),
-    note: "", created: null
+    note: "", created: null,
+    programId: s ? s.programId : null, workoutId: s ? s.workoutId : null,
+    sessionId: s ? s.id : null, aux: s ? aux : false
   };
 }
 
@@ -575,14 +767,31 @@ function summary(e) {
 
 const tag = group => group ? `<span class="tag ${GROUP_CLASS[group] || "other"}">${esc(group)}</span>` : "";
 
-function groupOptions(selected, withPlaceholder = false) {
-  return (withPlaceholder ? `<option value="" disabled ${selected ? "" : "selected"}>Muscle group…</option>` : "") +
-    GROUPS.map(g => `<option ${g === selected ? "selected" : ""}>${g}</option>`).join("");
-}
-
 function exerciseName(id) {
   const ex = exById(id);
   return ex ? ex.name : "Unknown exercise";
+}
+
+function weightHint(ex) {
+  if (!ex) return "";
+  if (ex.equipment === "Dumbbell") return "Weight of one dumbbell";
+  if (/single-arm|one-arm/i.test(ex.name)) return "Weight per arm";
+  return "";
+}
+
+// One dropdown for muscle: value "Group|Muscle" ("Group|" = general)
+function muscleOptions(group = null, muscle = null, placeholder = false) {
+  let h = placeholder ? `<option value="" disabled selected>Muscle…</option>` : "";
+  for (const g of GROUPS) {
+    const sel = m => !placeholder && group === g && (muscle || "") === m ? "selected" : "";
+    h += `<optgroup label="${g}"><option value="${g}|" ${sel("")}>${g} (general)</option>` +
+      GROUP_MUSCLES[g].map(m => `<option value="${g}|${m}" ${sel(m)}>${m}</option>`).join("") + `</optgroup>`;
+  }
+  return h;
+}
+function parseMuscle(v) { const [group, muscle] = v.split("|"); return { group, muscle: muscle || null }; }
+function equipOptions() {
+  return `<option value="">Equipment (optional)</option>` + EQUIPMENT.map(e => `<option>${e}</option>`).join("");
 }
 
 // =====================================================================
@@ -592,24 +801,41 @@ function nameTaken(name, exceptId = null) {
   return data.exercises.find(x => x.id !== exceptId && x.name.toLowerCase() === name.toLowerCase());
 }
 
-function addExercise(name, group) {   // caller must save()
+// Adds a library exercise to My exercises (or un-hides it). Caller must save().
+function addFromLibrary(libId) {
+  const lib = LIB_BY_ID[libId];
+  let x = myByLib(libId);
+  if (x) { x.removed = false; return x; }
+  x = { id: data.nextId++, libId, name: lib.name, muscle: lib.muscle, group: lib.group,
+        equipment: lib.equipment, bw: lib.bw, removed: false };
+  data.exercises.push(x);
+  return x;
+}
+
+function addCustomExercise(name, muscleVal, equip) {   // caller must save()
   name = name.trim();
   if (!name) { alert("Enter a name."); return null; }
-  if (!GROUPS.includes(group)) { alert("Choose a muscle group."); return null; }
+  if (!muscleVal) { alert("Choose a muscle."); return null; }
   const clash = nameTaken(name);
   if (clash) {
     alert(clash.removed
-      ? `"${clash.name}" already exists but is removed. Restore it in the Exercises tab.`
+      ? `"${clash.name}" already exists but is removed. Restore it in the Program tab.`
       : `"${clash.name}" already exists.`);
     return null;
   }
-  const ex = { id: data.nextId++, name, group, removed: false };
+  if (LIBRARY.some(l => l.name.toLowerCase() === name.toLowerCase())) {
+    alert(`"${name}" is in the library. Search for it and tap it to add it.`);
+    return null;
+  }
+  const { group, muscle } = parseMuscle(muscleVal);
+  const ex = { id: data.nextId++, libId: null, name, muscle, group,
+               equipment: equip || null, bw: equip === "Bodyweight", removed: false };
   data.exercises.push(ex);
   return ex;
 }
 
 // =====================================================================
-// BACK BUTTON SUPPORT (edit sheet and picker; they can be stacked)
+// BACK BUTTON SUPPORT (edit sheet, picker, workout editor; can be stacked)
 // =====================================================================
 const overlays = [];   // open overlays, newest last
 let ignorePops = 0;    // history steps we removed ourselves
@@ -633,20 +859,26 @@ window.addEventListener("popstate", () => {
   const name = overlays.pop();
   if (name === "picker") hidePicker();
   else if (name === "sheet") { if (!closeEdit()) pushOverlay("sheet"); }
+  else if (name === "wedit") { wedit = null; if (currentTab === "program") renderProgram(); }
 });
 
 // =====================================================================
 // EXERCISE PICKER
 // =====================================================================
-// mode: "log" | "edit" | "progress"
-// current: { type: "exercise", id } | { type: "all" } | { type: "group", group }
+// mode: "log" | "edit" | "workout" (choose & select) | "manage" (library toggle)
+//       | "progress" | "history" (exercises with history)
 let picker = null;
+const PICKER_TITLES = { log: "Choose exercise", edit: "Choose exercise", workout: "Add to workout",
+                        manage: "Exercise library", progress: "Show progress for", history: "Choose exercise" };
 
 function openPicker(mode, current, onSelect) {
-  picker = { mode, current, onSelect };
-  $("pickerTitle").textContent = mode === "progress" ? "Show progress for" : "Choose exercise";
+  const hasMy = data.exercises.some(x => !x.removed);
+  picker = { mode, current, onSelect, view: mode === "manage" || !hasMy ? "library" : "my", group: "all", equip: "all" };
+  const choosing = ["log", "edit", "workout"].includes(mode);
+  $("pickerTitle").textContent = PICKER_TITLES[mode];
   $("pickerSearch").value = "";
-  $("pickerNewBtn").classList.toggle("hidden", mode === "progress");
+  $("pickerViewSeg").classList.toggle("hidden", !choosing);
+  $("pickerNewBtn").classList.toggle("hidden", !choosing);
   $("pickerNew").classList.add("hidden");
   renderPickerList();
   $("picker").classList.remove("hidden");
@@ -656,9 +888,11 @@ function openPicker(mode, current, onSelect) {
 }
 
 function hidePicker() {
+  const mode = picker?.mode;
   $("picker").classList.add("hidden");
   picker = null;
   if ($("sheet").classList.contains("hidden")) document.body.classList.remove("noscroll");
+  if (mode === "manage" && currentTab === "program") renderProgram();
 }
 
 function closePicker() {
@@ -675,43 +909,78 @@ function choosePicked(value) {
 
 function renderPickerList() {
   if (!picker) return;
+  const p = picker, cur = p.current || {};
   const q = $("pickerSearch").value.trim().toLowerCase();
-  const prog = picker.mode === "progress";
-  const cur = picker.current || {};
+  const match = name => !q || name.toLowerCase().includes(q);
   const used = lastUsed();
   const recency = (a, b) => (used[b.id] || "").localeCompare(used[a.id] || "") || a.name.localeCompare(b.name);
-  // Progress: only exercises with history (including removed). Logging: active exercises.
-  const pool = data.exercises.filter(x => prog ? used[x.id] : !x.removed);
   const isSel = x => cur.type === "exercise" && cur.id === x.id;
-  const label = x => esc(x.name) + (x.removed ? ` <span class="muted small">(removed)</span>` : "");
   const row = (x, showTag) => `<button class="pick-row ${isSel(x) ? "sel" : ""}" data-pick="${x.id}">
-      <span>${label(x)}</span>${showTag ? tag(x.group) : ""}</button>`;
-
+      <span>${esc(x.name)}${x.removed ? ` <span class="muted small">(removed)</span>` : ""}</span>${showTag ? tag(x.group) : ""}</button>`;
+  const recentGrid = list => `<div class="label">Recent</div><div class="pick-grid">${list.map(x =>
+      `<button class="pick-recent ${isSel(x) ? "sel" : ""}" data-pick="${x.id}"><span>${esc(x.name)}</span>${tag(x.group)}</button>`).join("")}</div>`;
+  const groupCards = pool => GROUPS.map(g => {
+    const list = pool.filter(x => x.group === g).sort(recency);
+    return list.length ? `<div class="card"><div class="group-head">${tag(g)}</div>${list.map(x => row(x, false)).join("")}</div>` : "";
+  }).join("");
+  const libRow = (l, showTag) => {
+    const x = myByLib(l.libId), inList = x && !x.removed;
+    const right = p.mode === "manage"
+      ? (inList ? `<span class="lib-in">✓ In list</span>` : `<span class="lib-add">+ Add</span>`)
+      : (inList ? `<span class="lib-in">✓</span>` : (showTag ? tag(l.group) : ""));
+    return `<button class="pick-row ${p.mode === "manage" && inList ? "sel" : ""}" data-lib="${l.libId}"><span>${esc(l.name)}</span>${right}</button>`;
+  };
   let h = "";
-  if (q) {
-    const list = pool.filter(x => x.name.toLowerCase().includes(q)).sort(recency);
-    h = list.length
-      ? `<div class="card">${list.map(x => row(x, true)).join("")}</div>`
-      : `<p class="muted">No match.${prog ? "" : " Tap “+ New” to add it."}</p>`;
+
+  if (p.mode === "progress" || p.mode === "history") {
+    const pool = data.exercises.filter(x => used[x.id]);
+    if (q) {
+      const list = pool.filter(x => match(x.name)).sort(recency);
+      h = list.length ? `<div class="card">${list.map(x => row(x, true)).join("")}</div>` : `<p class="muted">No match.</p>`;
+    } else {
+      if (p.mode === "progress") {
+        h += `<div class="label">Overview</div><div class="pick-grid">
+            <button class="pick-recent ${cur.type === "all" ? "sel" : ""}" data-scope="all">All exercises</button>
+            ${GROUPS.map(g => `<button class="pick-recent ${cur.type === "group" && cur.group === g ? "sel" : ""}" data-scope="${g}">${tag(g)}</button>`).join("")}
+          </div>`;
+      }
+      const recent = [...pool].sort(recency).slice(0, RECENT_COUNT);
+      if (recent.length) h += recentGrid(recent);
+      h += groupCards(pool);
+      if (!pool.length) h += `<p class="muted">Log some workouts first.</p>`;
+    }
+  } else if (p.view === "library") {
+    h += `<div class="lib-filter">
+        <div class="seg tight">${["all", ...GROUPS].map(g =>
+          `<button data-pgroup="${g}" class="${p.group === g ? "active" : ""}">${g === "all" ? "All" : g}</button>`).join("")}</div>
+        <select id="pickerEquip" class="small">${["all", ...EQUIPMENT].map(e =>
+          `<option value="${e}" ${p.equip === e ? "selected" : ""}>${e === "all" ? "All equipment" : e}</option>`).join("")}</select>
+      </div>`;
+    const list = LIBRARY.filter(l => (p.group === "all" || l.group === p.group) &&
+                                     (p.equip === "all" || l.equipment === p.equip) && match(l.name));
+    let body = "";
+    for (const g of GROUPS) for (const m of GROUP_MUSCLES[g]) {
+      const items = list.filter(l => l.muscle === m);
+      if (items.length) body += `<div class="card"><div class="group-head">${tag(g)} <span class="muted small">${m}</span></div>${items.map(l => libRow(l, false)).join("")}</div>`;
+    }
+    h += body ? body + `<p class="muted small">${plural(list.length, "exercise")}</p>`
+              : `<p class="muted">No match.${p.mode === "manage" ? "" : " Tap “+ New” to create a custom exercise."}</p>`;
   } else {
-    if (prog) {
-      h += `<div class="label">Overview</div><div class="pick-grid">
-          <button class="pick-recent ${cur.type === "all" ? "sel" : ""}" data-scope="all">All exercises</button>
-          ${GROUPS.map(g => `<button class="pick-recent ${cur.type === "group" && cur.group === g ? "sel" : ""}" data-scope="${g}">${tag(g)}</button>`).join("")}
-        </div>`;
+    const pool = data.exercises.filter(x => !x.removed);
+    if (q) {
+      const mine = pool.filter(x => match(x.name)).sort(recency);
+      const libs = LIBRARY.filter(l => match(l.name) && !(myByLib(l.libId) && !myByLib(l.libId).removed));
+      if (mine.length) h += `<div class="label">My exercises</div><div class="card">${mine.map(x => row(x, true)).join("")}</div>`;
+      if (libs.length) h += `<div class="label">From the library · tap to add</div><div class="card">${libs.map(l => libRow(l, true)).join("")}</div>`;
+      if (!mine.length && !libs.length) h = `<p class="muted">No match. Tap “+ New” to create a custom exercise.</p>`;
+    } else {
+      const recent = pool.filter(x => used[x.id]).sort(recency).slice(0, RECENT_COUNT);
+      if (recent.length) h += recentGrid(recent);
+      h += groupCards(pool);
+      if (!pool.length) h += `<p class="muted">Your list is empty. Switch to <b>Library</b> above to add exercises.</p>`;
     }
-    const recent = pool.filter(x => used[x.id]).sort(recency).slice(0, RECENT_COUNT);
-    if (recent.length) {
-      h += `<div class="label">Recent</div><div class="pick-grid">${recent.map(x =>
-        `<button class="pick-recent ${isSel(x) ? "sel" : ""}" data-pick="${x.id}"><span>${esc(x.name)}</span>${tag(x.group)}</button>`
-      ).join("")}</div>`;
-    }
-    for (const g of GROUPS) {
-      const list = pool.filter(x => x.group === g).sort(recency);
-      if (list.length) h += `<div class="card"><div class="group-head">${tag(g)}</div>${list.map(x => row(x, false)).join("")}</div>`;
-    }
-    if (!pool.length) h += `<p class="muted">${prog ? "Log some workouts first." : "No exercises yet. Tap “+ New”."}</p>`;
   }
+  document.querySelectorAll("[data-pview]").forEach(b => b.classList.toggle("active", b.dataset.pview === p.view));
   $("pickerList").innerHTML = h;
 }
 
@@ -752,6 +1021,7 @@ function lastTimeHtml(e) {
 
 function formHtml(e, mode) {
   const isLog = mode === "log";
+  const inSession = isLog && data.session != null;
   const openW = forms[mode].openW;
   const ex = exById(e.exerciseId);
   let h = "";
@@ -762,24 +1032,34 @@ function formHtml(e, mode) {
       <button class="btn small" data-a="today">Back to today</button>
     </div>`;
 
-  h += `<div class="field"><span>Exercise</span>
-      <button class="picker-btn" data-a="pick">${ex
-        ? `<span>${esc(ex.name)}</span>${tag(ex.group)}`
-        : `<span class="muted">Choose exercise…</span>`}</button></div>`;
-
-  if (e.exerciseId == null) return h + `<p class="muted">Pick an exercise to start logging.</p>`;
+  if (inSession) {
+    if (!ex) return h + `<p class="muted">Tap an exercise above to log it.</p>`;
+    h += `<div class="form-ex"><span class="form-ex-name">${esc(ex.name)}</span>${tag(ex.group)}${e.aux ? `<span class="tag aux">auxiliary</span>` : ""}</div>`;
+  } else {
+    if (isLog) h += `<div class="form-title">Free logging</div>`;
+    if (!isLog && e.workoutId != null) {
+      h += `<p class="muted small" style="margin-bottom:10px">${esc(workoutLabel(e) || "Workout")}${e.aux ? " · auxiliary" : ""}</p>`;
+    }
+    h += `<div class="field"><span>Exercise</span>
+        <button class="picker-btn" data-a="pick">${ex
+          ? `<span>${esc(ex.name)}</span>${tag(ex.group)}`
+          : `<span class="muted">Choose exercise…</span>`}</button></div>`;
+    if (e.exerciseId == null) return h + `<p class="muted">Pick an exercise to start logging.</p>`;
+  }
 
   if (isLog) h += lastTimeHtml(e);
 
+  const hint = weightHint(ex);
   h += `
     <label class="field"><span>Date</span>
       <input type="date" data-f="date" value="${e.date}"></label>
-    <div class="field"><span>Weight (kg)</span>
+    <div class="field"><span>${ex?.bw ? "Added weight (kg)" : "Weight (kg)"}</span>
       <div class="stepper">
         <button class="step" data-a="step" data-d="${-WEIGHT_STEP}" aria-label="Decrease weight">−</button>
-        <input class="big" data-f="weight" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0 = BW" value="${e.weight ?? ""}">
+        <input class="big" data-f="weight" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${ex?.bw ? "0 = BW" : ""}" value="${e.weight ?? ""}">
         <button class="step" data-a="step" data-d="${WEIGHT_STEP}" aria-label="Increase weight">+</button>
       </div>
+      ${hint ? `<p class="hint">${hint}</p>` : ""}
     </div>
     <label class="field"><span>Target reps</span>
       <input class="big" data-f="target" inputmode="numeric" enterkeyhint="next" autocomplete="off" value="${e.target ?? ""}"></label>
@@ -831,8 +1111,8 @@ function persist(mode, e) {
   save();
 }
 
-// Choosing an exercise. In the Log tab, an entry with reps is finished first
-// so it can't be overwritten.
+// Choosing an exercise (free logging and edit sheet). In free logging, an
+// entry with reps is finished first so it can't be overwritten.
 function selectExercise(mode, e, id) {
   if (id === e.exerciseId) return;
   if (mode === "log" && e.id != null && filledSets(e).length) {
@@ -877,6 +1157,7 @@ function bindForm(mode) {
       else if (f === "setW") e.sets[i].weight = val;
     }
     persist(mode, e);
+    if (mode === "log" && data.session && e.id != null) refreshLogTop();
   });
 
   // Keyboard "Next" key: jump to the next field
@@ -925,6 +1206,7 @@ function bindForm(mode) {
         inp.classList.remove("invalid");
         syncSetPlaceholders(el, e);
         persist(mode, e);
+        if (mode === "log" && data.session) refreshLogTop();
         break;
       }
 
@@ -935,6 +1217,7 @@ function bindForm(mode) {
         inp.value = String(e.target);
         inp.classList.remove("invalid");
         persist(mode, e);
+        if (mode === "log" && data.session) refreshLogTop();
         break;
       }
 
@@ -1030,6 +1313,139 @@ function hideSheet() {
 }
 
 // =====================================================================
+// WORKOUT SESSIONS
+// =====================================================================
+const sessionEntries = () => data.session ? data.entries.filter(e => e.sessionId === data.session.id) : [];
+
+// Finishes the entry open in the Log tab. Returns false if the user cancels.
+function finishCurrentDraft() {
+  const d = data.draftId != null && data.entries.find(e => e.id === data.draftId);
+  if (d && !finishEntry(d)) return false;
+  data.draftId = null;
+  pending = null;
+  forms.log.openW.clear();
+  return true;
+}
+
+function startWorkout(programId, workoutId) {
+  if (!finishCurrentDraft()) return;
+  data.session = { id: data.nextId++, programId, workoutId, date: stickyDate || localDate(),
+                   started: localTimestamp(), skipped: [] };
+  data.lastStarted[programId] = workoutId;
+  pending = null;
+  save("Workout started ✓");
+  renderLog();
+}
+
+function finishWorkout() {
+  if (!finishCurrentDraft()) return;
+  data.session = null;
+  save("Workout finished ✓");
+  renderLog();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// A workout left open ends automatically the next day
+function autoFinishSession() {
+  const s = data.session;
+  if (!s || s.started.slice(0, 10) >= localDate()) return;
+  const d = data.draftId != null && data.entries.find(e => e.id === data.draftId);
+  if (d) { if (filledSets(d).length) d.sets = filledSets(d); else deleteEntry(d.id); }
+  data.draftId = null;
+  pending = null;
+  data.session = null;
+  writeStorage();
+}
+
+function scrollToForm() { $("logForm").scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+// Opens an existing entry (or a new one) in the Log form
+function openInLog(existing, makeNew) {
+  if (existing && existing.id === data.draftId) { scrollToForm(); return; }
+  if (!finishCurrentDraft()) return;
+  if (existing) data.draftId = existing.id;
+  else pending = makeNew();
+  writeStorage();
+  renderLog();
+  scrollToForm();
+}
+
+function openPlanned(exId) {
+  const s = data.session, cur = forms.log.entry();
+  if (cur.sessionId === s.id && !cur.aux && cur.exerciseId === exId) { scrollToForm(); return; }
+  const existing = sessionEntries().filter(e => !e.aux && e.exerciseId === exId).sort(byNewest)[0];
+  openInLog(existing || null, () => newEntry(exId, false));
+}
+
+function sessionHtml() {
+  const s = data.session;
+  const p = progById(s.programId), w = workoutById(s.programId, s.workoutId);
+  const entries = sessionEntries();
+  const cur = forms.log.entry();
+  const curIs = (exId, aux) => cur.sessionId === s.id && !!cur.aux === aux && cur.exerciseId === exId;
+  const stIcon = st => `<span class="st ${st}">${st === "done" ? "✓" : ""}</span>`;
+
+  let rows = "", skipped = [];
+  for (const id of (w ? w.exerciseIds : [])) {
+    const ex = exById(id);
+    if (!ex) continue;
+    const mine = entries.filter(e => e.exerciseId === id && !e.aux);
+    const isCur = curIs(id, false);
+    const st = isCur ? "prog" : mine.some(e => filledSets(e).length) ? "done" : "todo";
+    if (st === "todo" && s.skipped.includes(id)) { skipped.push(ex); continue; }
+    rows += `<div class="check-row ${isCur ? "cur" : ""}">
+        <button class="check-main" data-plan="${id}">${stIcon(st)}<span class="name">${esc(ex.name)}</span></button>
+        ${st === "todo" ? `<button class="btn quiet" data-skip="${id}">Skip</button>` : ""}
+      </div>`;
+  }
+  if (!rows && !skipped.length) rows = `<p class="muted small">This workout has no exercises. Add some in the Program tab, or log auxiliary exercises below.</p>`;
+  const skippedHtml = skipped.length
+    ? `<div class="skipped">Skipped: ${skipped.map(x => `<button data-unskip="${x.id}">${esc(x.name)}</button>`).join(" · ")}</div>` : "";
+
+  const auxList = entries.filter(e => e.aux).sort(byOldest);
+  if (cur.id == null && cur.aux && cur.sessionId === s.id && cur.exerciseId != null) auxList.push(cur);
+  const auxRows = auxList.map(e => {
+    const isCur = e === cur || e.id === data.draftId;
+    return `<div class="check-row ${isCur ? "cur" : ""}">
+        <button class="check-main" ${e.id != null ? `data-reopen="${e.id}"` : ""}>${stIcon(isCur ? "prog" : "done")}<span class="name">${esc(exerciseName(e.exerciseId))}</span></button>
+      </div>`;
+  }).join("");
+
+  return `<div class="card">
+      <div class="wk-head">
+        <div><div class="label" style="margin:0">${esc(p?.name || "Program")}</div><div class="wk-name">${esc(w?.name || "Workout")}</div></div>
+        <button class="btn small" data-la="finishWorkout">Finish workout</button>
+      </div>
+      ${rows}${skippedHtml}
+      <div class="label mt">Auxiliary</div>
+      ${auxRows}
+      <button class="btn ghost" data-la="addAux">+ Add auxiliary exercise</button>
+    </div>`;
+}
+
+function startHtml() {
+  const p = activeProgram();
+  const ws = liveWorkouts(p);
+  if (!ws.length) return `<div class="card">
+      <div class="label">Start workout</div>
+      <p class="muted small">${p ? `Add workouts to “${esc(p.name)}” in the Program tab.` : "Set up a program in the Program tab to log planned workouts."}</p>
+      <button class="btn wide" data-la="toProgram">Go to Program</button>
+    </div>`;
+  const next = nextWorkout(p);
+  const others = ws.filter(w => w.id !== next.id);
+  return `<div class="card">
+      <div class="label">Start workout · ${esc(p.name)}</div>
+      <button class="btn primary" data-start="${next.id}">${esc(next.name)}<span class="sub">Next in rotation</span></button>
+      ${others.length ? `<div class="pick-grid mt" style="margin-bottom:0">${others.map(w =>
+        `<button class="pick-recent" data-start="${w.id}">${esc(w.name)}</button>`).join("")}</div>` : ""}
+    </div>`;
+}
+
+function refreshLogTop() {
+  $("logTop").innerHTML = data.session ? sessionHtml() : startHtml();
+}
+
+// =====================================================================
 // LOG & HISTORY TABS
 // =====================================================================
 function entryRow(e, showDate = false) {
@@ -1037,6 +1453,7 @@ function entryRow(e, showDate = false) {
   const title = showDate ? fmtDay(e.date) : exerciseName(e.exerciseId);
   return `<button class="entry" data-open="${e.id}">
       <div><span class="entry-name">${esc(title)}</span>${showDate ? "" : tag(ex?.group)}${
+        e.aux ? `<span class="tag aux">aux</span>` : ""}${
         e.id === data.draftId ? `<span class="tag draft">in progress</span>` : ""}</div>
       <div class="entry-sum">${esc(summary(e))}</div>
       ${e.note ? `<div class="entry-note">${esc(e.note)}</div>` : ""}
@@ -1065,8 +1482,12 @@ function renderReminder() {
 }
 
 function renderLog() {
-  if (pending && pending.id == null && !hasContent(pending)) pending.date = stickyDate || localDate();  // day rollover
+  autoFinishSession();
+  if (pending && pending.id == null && !hasContent(pending)) {   // day rollover
+    pending.date = data.session ? data.session.date : (stickyDate || localDate());
+  }
   renderReminder();
+  refreshLogTop();
   renderForm("log");
   const today = localDate();
   const list = data.entries.filter(e => e.date === today && e.id !== data.draftId).sort(byOldest);
@@ -1089,34 +1510,30 @@ function renderHistory() {
   if (histView === "date") {
     const days = {};
     for (const e of data.entries) (days[e.date] ??= []).push(e);
-    out.innerHTML = Object.keys(days).sort().reverse().map(d => `
-      <div class="card">
-        <div class="day-title">${esc(fmtDay(d))}</div>
-        ${days[d].sort(byOldest).map(e => entryRow(e)).join("")}
-      </div>`).join("");
+    out.innerHTML = Object.keys(days).sort().reverse().map(d => {
+      const names = [...new Set(days[d].map(workoutLabel).filter(Boolean))];
+      return `<div class="card">
+          <div class="day-title">${esc(fmtDay(d))}${names.length ? " · " + esc(names.join(", ")) : ""}</div>
+          ${days[d].sort(byOldest).map(e => entryRow(e)).join("")}
+        </div>`;
+    }).join("");
     return;
   }
 
   // By exercise
   const used = lastUsed();
-  const withEntries = data.exercises.filter(x => used[x.id]);
   if (histEx == null || !used[histEx]) {
-    histEx = [...withEntries].sort((a, b) => used[b.id].localeCompare(used[a.id]))[0]?.id;
+    histEx = data.exercises.filter(x => used[x.id]).sort((a, b) => used[b.id].localeCompare(used[a.id]))[0]?.id;
   }
-  let opts = "";
-  for (const g of GROUPS) {
-    const list = withEntries.filter(x => x.group === g).sort((a, b) => a.name.localeCompare(b.name));
-    if (list.length) opts += `<optgroup label="${g}">${list.map(x =>
-      `<option value="${x.id}" ${x.id === histEx ? "selected" : ""}>${esc(x.name)}${x.removed ? " (removed)" : ""}</option>`
-    ).join("")}</optgroup>`;
-  }
+  const ex = exById(histEx);
   const list = data.entries.filter(e => e.exerciseId === histEx).sort(byNewest);
   out.innerHTML = `<div class="card">
-      <label class="field"><span>Exercise</span><select id="histExSelect">${opts}</select></label>
-      <p class="muted small">${list.length} session${list.length === 1 ? "" : "s"}</p>
+      <div class="field"><span>Exercise</span>
+        <button class="picker-btn" id="histExBtn"><span>${esc(ex?.name || "Choose…")}</span>${tag(ex?.group)}</button></div>
+      <p class="muted small">${plural(list.length, "session")}</p>
       ${list.map(e => entryRow(e, true)).join("")}
     </div>`;
-  $("histExSelect").onchange = ev => { histEx = Number(ev.target.value); renderHistory(); };
+  $("histExBtn").onclick = () => openPicker("history", { type: "exercise", id: histEx }, v => { histEx = v.id; renderHistory(); });
 }
 
 // =====================================================================
@@ -1377,34 +1794,119 @@ function renderProgress() {
 }
 
 // =====================================================================
-// EXERCISES & EXPORT TABS
+// PROGRAM TAB
 // =====================================================================
-function renderExercises() {
+let wedit = null;   // workout open in the editor: { programId, workoutId }
+
+function openWorkoutEditor(programId, workoutId) {
+  wedit = { programId, workoutId };
+  pushOverlay("wedit");
+  renderProgram();
+  window.scrollTo(0, 0);
+}
+
+function closeWorkoutEditor() {
+  wedit = null;
+  dismissOverlay("wedit");
+  renderProgram();
+  window.scrollTo(0, 0);
+}
+
+function moveItem(list, i, dir) {   // swap list[i] with its neighbor
+  const j = i + dir;
+  if (j < 0 || j >= list.length) return false;
+  [list[i], list[j]] = [list[j], list[i]];
+  return true;
+}
+
+function moveWorkout(p, wid, dir) {   // moves among visible (not deleted) workouts
+  const ws = liveWorkouts(p);
+  const i = ws.findIndex(w => w.id === wid), j = i + dir;
+  if (i < 0 || j < 0 || j >= ws.length) return;
+  const a = p.workouts.indexOf(ws[i]), b = p.workouts.indexOf(ws[j]);
+  [p.workouts[a], p.workouts[b]] = [p.workouts[b], p.workouts[a]];
+}
+
+function programCard(p) {
+  const active = p.id === data.activeProgramId;
+  const ws = liveWorkouts(p);
+  const next = active ? nextWorkout(p) : null;
+  const rows = ws.map((w, i) => {
+    const names = w.exerciseIds.map(id => exById(id)?.name).filter(Boolean);
+    return `<div class="wrow">
+        <button class="wmain" data-pa="openWorkout" data-p="${p.id}" data-id="${w.id}">
+          <span class="entry-name">${esc(w.name)}</span>${next && next.id === w.id ? `<span class="tag draft">next</span>` : ""}
+          <div class="muted small">${names.length ? esc(names.join(" · ")) : "No exercises yet"}</div>
+        </button>
+        <button class="icon" data-pa="wUp" data-p="${p.id}" data-id="${w.id}" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+        <button class="icon" data-pa="wDown" data-p="${p.id}" data-id="${w.id}" ${i === ws.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+      </div>`;
+  }).join("");
+  return `<div class="card">
+      <div class="prog-head">
+        <span class="prog-name">${esc(p.name)}</span>
+        ${active ? `<span class="tag active">Active</span>` : `<button class="btn small" data-pa="setActive" data-p="${p.id}">Set active</button>`}
+      </div>
+      ${rows || `<p class="muted small">No workouts yet.</p>`}
+      <div class="btnrow">
+        <button class="btn small" data-pa="addWorkout" data-p="${p.id}">+ Workout</button>
+        <button class="btn small" data-pa="renameProgram" data-p="${p.id}">Rename</button>
+        <button class="btn small danger" data-pa="archiveProgram" data-p="${p.id}">Archive</button>
+      </div>
+    </div>`;
+}
+
+function workoutEditorHtml(p, w) {
+  const rows = w.exerciseIds.map((id, i) => {
+    const x = exById(id);
+    return `<div class="wrow">
+        <div class="wmain"><span class="num">${i + 1}.</span>${esc(x ? x.name : "Unknown exercise")}${x ? tag(x.group) : ""}</div>
+        <button class="icon" data-pa="exUp" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+        <button class="icon" data-pa="exDown" data-i="${i}" ${i === w.exerciseIds.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+        <button class="icon danger" data-pa="exRemove" data-i="${i}" aria-label="Remove from workout">✕</button>
+      </div>`;
+  }).join("");
+  return `<button class="btn ghost" data-pa="closeWorkout">← ${esc(p.name)}</button>
+    <div class="card">
+      <label class="field"><span>Workout name</span>
+        <input id="wName" maxlength="40" autocomplete="off" value="${esc(w.name)}"></label>
+      <div class="label">Exercises (in order)</div>
+      ${rows || `<p class="muted small">No exercises yet.</p>`}
+      <button class="btn wide mt" data-pa="exAdd">+ Add exercise</button>
+    </div>
+    <p class="muted small" style="margin: 0 4px 14px">You can log exercises in any order during the workout, skip them, or add auxiliary ones.</p>
+    <button class="btn danger wide" data-pa="deleteWorkout">Delete workout</button>`;
+}
+
+function myExercisesHtml() {
   const active = data.exercises.filter(x => !x.removed);
   const removed = data.exercises.filter(x => x.removed);
-
   let h = `<div class="card">
-      <div class="label">Add exercise</div>
+      <p class="muted small">${plural(active.length, "exercise")} in your list. These appear when you pick an exercise.</p>
+      <button class="btn primary" data-pa="browse">Browse library (${LIBRARY.length})</button>
+      <div class="label mt" style="margin-top:16px">Add custom exercise</div>
       <input id="exNewName" placeholder="Name" maxlength="60" autocomplete="off">
+      <select id="exNewMuscle" class="mt">${muscleOptions(null, null, true)}</select>
       <div class="row mt">
-        <select id="exNewGroup">${groupOptions(null, true)}</select>
-        <button class="btn" id="exAddBtn">Add</button>
+        <select id="exNewEquip">${equipOptions()}</select>
+        <button class="btn" data-pa="addCustom">Add</button>
       </div>
     </div>`;
 
   for (const g of GROUPS) {
     const list = active.filter(x => x.group === g).sort((a, b) => a.name.localeCompare(b.name));
+    if (!list.length) continue;
     h += `<div class="card">
         <div class="group-head">${tag(g)} <span class="muted small">${list.length}</span></div>
-        ${list.length ? list.map(x => `
+        ${list.map(x => `
           <div class="exrow">
-            <div class="exname">${esc(x.name)}</div>
+            <div class="exname">${esc(x.name)}${x.libId ? "" : ` <span class="muted small">custom</span>`}</div>
             <div class="exctrl">
-              <select class="small" data-exgroup="${x.id}">${groupOptions(x.group)}</select>
-              <button class="btn small" data-rename="${x.id}">Rename</button>
-              <button class="btn small danger" data-remove="${x.id}">Remove</button>
+              <select class="small" data-exmuscle="${x.id}">${muscleOptions(x.group, x.muscle)}</select>
+              <button class="btn small" data-pa="rename" data-id="${x.id}">Rename</button>
+              <button class="btn small danger" data-pa="remove" data-id="${x.id}">Remove</button>
             </div>
-          </div>`).join("") : `<p class="muted small">No exercises.</p>`}
+          </div>`).join("")}
       </div>`;
   }
 
@@ -1414,13 +1916,42 @@ function renderExercises() {
         ${removed.map(x => `
           <div class="exrow">
             <div class="exname muted">${esc(x.name)} ${tag(x.group)}</div>
-            <div class="exctrl"><button class="btn small" data-restore="${x.id}">Restore</button></div>
+            <div class="exctrl"><button class="btn small" data-pa="restore" data-id="${x.id}">Restore</button></div>
           </div>`).join("")}
       </div>`;
   }
-  $("exercisesContent").innerHTML = h;
+  return h;
 }
 
+function renderProgram() {
+  const out = $("programContent");
+  if (wedit) {
+    const p = progById(wedit.programId), w = workoutById(wedit.programId, wedit.workoutId);
+    if (p && w && !w.removed) { out.innerHTML = workoutEditorHtml(p, w); return; }
+    wedit = null;
+  }
+
+  const progs = data.programs.filter(p => !p.archived)
+    .sort((a, b) => (b.id === data.activeProgramId) - (a.id === data.activeProgramId));
+  const archived = data.programs.filter(p => p.archived);
+
+  let h = `<div class="section-title" style="margin-top:0">Programs</div>`;
+  if (!progs.length) h += `<div class="card"><p class="muted small">No programs yet. A program is a list of workouts (e.g. Upper A, Lower A), and each workout is a list of exercises. The Log tab suggests the next workout in rotation.</p></div>`;
+  h += progs.map(programCard).join("");
+  h += `<button class="btn wide" data-pa="newProgram" style="margin-bottom:14px">+ New program</button>`;
+  if (archived.length) {
+    h += `<div class="card"><div class="label">Archived programs</div>
+        ${archived.map(p => `<div class="exrow"><div class="exname muted">${esc(p.name)}</div>
+          <div class="exctrl"><button class="btn small" data-pa="restoreProgram" data-p="${p.id}">Restore</button></div></div>`).join("")}
+      </div>`;
+  }
+  h += `<div class="section-title">My exercises</div>` + myExercisesHtml();
+  out.innerHTML = h;
+}
+
+// =====================================================================
+// EXPORT TAB
+// =====================================================================
 function renderExport() {
   const setCount = data.entries.reduce((n, e) => n + filledSets(e).length, 0);
   const dates = data.entries.map(e => e.date).sort();
@@ -1434,11 +1965,12 @@ function renderExport() {
   $("versionLabel").textContent = "Workout Logger v" + APP_VERSION;
 }
 
-const TAB_TITLES = { log: "Log", history: "History", progress: "Progress", exercises: "Exercises", export: "Export" };
-const TAB_RENDER = { log: renderLog, history: renderHistory, progress: renderProgress, exercises: renderExercises, export: renderExport };
+const TAB_TITLES = { log: "Log", history: "History", progress: "Progress", program: "Program", export: "Export" };
+const TAB_RENDER = { log: renderLog, history: renderHistory, progress: renderProgress, program: renderProgram, export: renderExport };
 let currentTab = "log";
 
 function switchTab(name) {
+  if (wedit) { wedit = null; dismissOverlay("wedit"); }
   currentTab = name;
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -1489,12 +2021,14 @@ function buildCsv() {
     const s = v == null ? "" : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const rows = ["date,entry_id,exercise,muscle_group,weight_kg,target_reps,set,actual_reps,note"];
+  const rows = ["date,entry_id,program,workout,auxiliary,exercise,muscle_group,primary_muscle,equipment,weight_kg,target_reps,set,actual_reps,note"];
   for (const e of [...data.entries].sort(byOldest)) {
     const ex = exById(e.exerciseId);
+    const p = progById(e.programId), w = workoutById(e.programId, e.workoutId);
+    const aux = e.sessionId != null ? (e.aux ? "TRUE" : "FALSE") : "";
     filledSets(e).forEach((s, i) => {
-      rows.push([e.date, e.id, ex?.name, ex?.group, effWeight(e, s), e.target, i + 1, s.reps, e.note]
-        .map(q).join(","));
+      rows.push([e.date, e.id, p?.name, w?.name, aux, ex?.name, ex?.group, ex?.muscle, ex?.equipment,
+                 effWeight(e, s), e.target, i + 1, s.reps, e.note].map(q).join(","));
     });
   }
   return rows.join("\n");
@@ -1534,7 +2068,7 @@ function parseBackup(text) {
 }
 
 function resetSession() {
-  pending = null; editing = null; stickyDate = null; histEx = null;
+  pending = null; editing = null; stickyDate = null; histEx = null; wedit = null;
   progScope = { type: "all" };
   forms.log.openW.clear(); forms.edit.openW.clear();
 }
@@ -1549,7 +2083,7 @@ function importFromText(text) {
   const range = dates.length ? `${dates[0]} to ${dates[dates.length - 1]}` : "no entries";
   const msg = "Restore this backup?\n\n" +
     (parsed.exported ? `Made: ${parsed.exported.replace("T", " ").slice(0, 16)}\n` : "") +
-    `${d.entries.length} entries, ${d.exercises.length} exercises (${range})\n\n` +
+    `${d.entries.length} entries, ${d.exercises.length} exercises, ${d.programs.length} programs (${range})\n\n` +
     `This REPLACES all data currently on this phone (${data.entries.length} entries). ` +
     "A safety copy of the current data is kept.";
   if (!confirm(msg)) return;
@@ -1563,6 +2097,7 @@ function importFromText(text) {
 
   data = d;
   data.draftId = null;
+  data.session = null;
   data.lastBackup = localTimestamp();   // restored data matches a backup
   data.lastChange = data.lastBackup;
   resetSession();
@@ -1604,32 +2139,98 @@ document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { histVi
 $("sheetClose").onclick = () => { if (closeEdit()) dismissOverlay("sheet"); };
 $("sheet").onclick = ev => { if (ev.target.id === "sheet" && closeEdit()) dismissOverlay("sheet"); };
 
+// Log tab: start workout, checklist, skip, auxiliary, finish
+$("logTop").addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.start) { startWorkout(data.activeProgramId, Number(b.dataset.start)); return; }
+  if (b.dataset.plan) { openPlanned(Number(b.dataset.plan)); return; }
+  if (b.dataset.skip) {
+    const id = Number(b.dataset.skip);
+    data.session.skipped.push(id);
+    const cur = forms.log.entry();
+    if (cur.id == null && cur.exerciseId === id) pending = null;
+    save("Skipped");
+    renderLog();
+    return;
+  }
+  if (b.dataset.unskip) {
+    const id = Number(b.dataset.unskip);
+    data.session.skipped = data.session.skipped.filter(x => x !== id);
+    save();
+    renderLog();
+    return;
+  }
+  if (b.dataset.reopen) {
+    const e = data.entries.find(x => x.id === Number(b.dataset.reopen));
+    if (e) openInLog(e);
+    return;
+  }
+  switch (b.dataset.la) {
+    case "finishWorkout": {
+      const w = workoutById(data.session.programId, data.session.workoutId);
+      if (confirm(`Finish ${w ? w.name : "this workout"}?`)) finishWorkout();
+      break;
+    }
+    case "addAux":
+      openPicker("log", null, v => openInLog(null, () => newEntry(v.id, true)));
+      break;
+    case "toProgram":
+      switchTab("program");
+      break;
+  }
+});
+
 // Picker
 $("pickerClose").onclick = closePicker;
 $("pickerSearch").addEventListener("input", renderPickerList);
 $("pickerSearch").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ev.target.blur(); } });
+$("pickerViewSeg").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-pview]");
+  if (!b || !picker) return;
+  picker.view = b.dataset.pview;
+  renderPickerList();
+});
+$("pickerList").addEventListener("change", ev => {
+  if (ev.target.id === "pickerEquip" && picker) { picker.equip = ev.target.value; renderPickerList(); }
+});
 $("pickerList").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-pick], [data-scope]");
-  if (!b) return;
+  const b = ev.target.closest("[data-pick], [data-scope], [data-lib], [data-pgroup]");
+  if (!b || !picker) return;
+  if (b.dataset.pgroup) { picker.group = b.dataset.pgroup; renderPickerList(); return; }
+  if (b.dataset.lib) {
+    const x = myByLib(b.dataset.lib), inList = x && !x.removed;
+    if (picker.mode === "manage") {
+      if (inList) { x.removed = true; save("Removed from my list"); }
+      else { addFromLibrary(b.dataset.lib); save("Added to my list ✓"); }
+      renderPickerList();
+      return;
+    }
+    const ex = addFromLibrary(b.dataset.lib);
+    save(inList ? "Saved ✓" : "Added to my list ✓");
+    choosePicked({ type: "exercise", id: ex.id });
+    return;
+  }
   if (b.dataset.pick) choosePicked({ type: "exercise", id: Number(b.dataset.pick) });
   else if (b.dataset.scope === "all") choosePicked({ type: "all" });
   else choosePicked({ type: "group", group: b.dataset.scope });
 });
 $("pickerNewBtn").onclick = () => {
   $("pickerNewName").value = $("pickerSearch").value.trim();
-  $("pickerNewGroup").innerHTML = groupOptions(null, true);
+  $("pickerNewMuscle").innerHTML = muscleOptions(null, null, true);
+  $("pickerNewEquip").innerHTML = equipOptions();
   $("pickerNew").classList.remove("hidden");
   $("pickerNewName").focus();
 };
 $("pickerNewCancel").onclick = () => $("pickerNew").classList.add("hidden");
 $("pickerNewAdd").onclick = () => {
-  const ex = addExercise($("pickerNewName").value, $("pickerNewGroup").value);
+  const ex = addCustomExercise($("pickerNewName").value, $("pickerNewMuscle").value, $("pickerNewEquip").value);
   if (!ex) return;
   save("Exercise added ✓");
   choosePicked({ type: "exercise", id: ex.id });
 };
 $("pickerNewName").addEventListener("keydown", ev => {
-  if (ev.key === "Enter") { ev.preventDefault(); $("pickerNewAdd").click(); }
+  if (ev.key === "Enter") { ev.preventDefault(); ev.target.blur(); }
 });
 
 // Progress tab: scope, range, and tapping bars/points
@@ -1645,6 +2246,135 @@ $("progressContent").addEventListener("click", ev => {
     const id = p.dataset.chart;
     $("ro-" + id).textContent = chartDetails[id][Number(p.dataset.i)];
     p.closest("svg").querySelectorAll(".hit, .hitdot").forEach(el => el.classList.toggle("sel", el === p));
+  }
+});
+
+// Program tab buttons
+$("programContent").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-pa]");
+  if (!b) return;
+  const p = progById(Number(b.dataset.p));
+  const id = Number(b.dataset.id);
+  const w = wedit ? workoutById(wedit.programId, wedit.workoutId) : null;
+  const i = Number(b.dataset.i);
+
+  switch (b.dataset.pa) {
+    // --- programs ---
+    case "newProgram": {
+      const name = (prompt("Program name:", "My program") || "").trim();
+      if (!name) return;
+      const np = { id: data.nextId++, name, archived: false, workouts: [] };
+      data.programs.push(np);
+      if (!activeProgram()) data.activeProgramId = np.id;
+      save("Program created ✓");
+      break;
+    }
+    case "setActive":
+      data.activeProgramId = p.id;
+      save("Active program changed ✓");
+      break;
+    case "renameProgram": {
+      const name = (prompt("Rename program:", p.name) || "").trim();
+      if (!name || name === p.name) return;
+      p.name = name;
+      save("Renamed ✓");
+      break;
+    }
+    case "archiveProgram":
+      if (!confirm(`Archive "${p.name}"?\n\nIt will be hidden. History keeps its workout names, and you can restore it later.`)) return;
+      p.archived = true;
+      if (data.activeProgramId === p.id) data.activeProgramId = data.programs.find(x => !x.archived)?.id ?? null;
+      save("Archived");
+      break;
+    case "restoreProgram":
+      p.archived = false;
+      if (!activeProgram()) data.activeProgramId = p.id;
+      save("Restored ✓");
+      break;
+
+    // --- workouts ---
+    case "addWorkout": {
+      const name = (prompt("Workout name:", `Workout ${liveWorkouts(p).length + 1}`) || "").trim();
+      if (!name) return;
+      const nw = { id: data.nextId++, name, removed: false, exerciseIds: [] };
+      p.workouts.push(nw);
+      save("Workout added ✓");
+      openWorkoutEditor(p.id, nw.id);
+      return;
+    }
+    case "openWorkout": openWorkoutEditor(p.id, id); return;
+    case "wUp": moveWorkout(p, id, -1); save(); break;
+    case "wDown": moveWorkout(p, id, 1); save(); break;
+    case "closeWorkout": closeWorkoutEditor(); return;
+    case "deleteWorkout":
+      if (!confirm(`Delete "${w.name}"?\n\nPast entries keep their data and workout name.`)) return;
+      w.removed = true;
+      save("Workout deleted");
+      closeWorkoutEditor();
+      return;
+    case "exAdd":
+      openPicker("workout", null, v => {
+        const ww = workoutById(wedit?.programId, wedit?.workoutId);
+        if (!ww) return;
+        if (ww.exerciseIds.includes(v.id)) { alert("That exercise is already in this workout."); return; }
+        ww.exerciseIds.push(v.id);
+        save("Added to workout ✓");
+        renderProgram();
+      });
+      return;
+    case "exUp": if (moveItem(w.exerciseIds, i, -1)) save(); break;
+    case "exDown": if (moveItem(w.exerciseIds, i, 1)) save(); break;
+    case "exRemove": w.exerciseIds.splice(i, 1); save("Removed from workout"); break;
+
+    // --- my exercises ---
+    case "browse": openPicker("manage", null, () => {}); return;
+    case "addCustom":
+      if (!addCustomExercise($("exNewName").value, $("exNewMuscle").value, $("exNewEquip").value)) return;
+      save("Exercise added ✓");
+      break;
+    case "rename": {
+      const x = exById(id);
+      const input = prompt("Rename exercise:", x.name);
+      if (input == null) return;
+      const name = input.trim();
+      if (!name || name === x.name) return;
+      const clash = nameTaken(name, x.id);
+      if (clash) { alert(`"${clash.name}" already exists.`); return; }
+      x.name = name;
+      save("Renamed ✓");
+      break;
+    }
+    case "remove": {
+      const x = exById(id);
+      if (!confirm(`Remove "${x.name}"?\n\nIt will be hidden from the exercise list. Its history is kept, and you can restore it later.`)) return;
+      x.removed = true;
+      save("Removed");
+      break;
+    }
+    case "restore":
+      exById(id).removed = false;
+      save("Restored ✓");
+      break;
+  }
+  renderProgram();
+});
+
+// Program tab: workout name and exercise muscle changes
+$("programContent").addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.id === "wName" && wedit) {
+    const w = workoutById(wedit.programId, wedit.workoutId);
+    const name = t.value.trim();
+    if (!name) { t.value = w.name; return; }
+    w.name = name;
+    save("Renamed ✓");
+    return;
+  }
+  if (t.dataset.exmuscle) {
+    const x = exById(Number(t.dataset.exmuscle));
+    Object.assign(x, parseMuscle(t.value));
+    save();
+    renderProgram();
   }
 });
 
@@ -1673,51 +2403,6 @@ $("importFile").onchange = async ev => {
 $("pasteToggle").onclick = () => $("pasteBox").classList.toggle("hidden");
 $("pasteImportBtn").onclick = () => importFromText($("importText").value);
 $("undoImportBtn").onclick = undoImport;
-
-// Exercises tab buttons
-$("exercisesContent").addEventListener("click", ev => {
-  const b = ev.target.closest("button");
-  if (!b) return;
-
-  if (b.id === "exAddBtn") {
-    if (addExercise($("exNewName").value, $("exNewGroup").value)) {
-      save("Exercise added ✓");
-      renderExercises();
-    }
-    return;
-  }
-
-  const x = exById(Number(b.dataset.rename || b.dataset.remove || b.dataset.restore));
-  if (!x) return;
-
-  if (b.dataset.rename) {
-    const input = prompt("Rename exercise:", x.name);
-    if (input == null) return;
-    const name = input.trim();
-    if (!name || name === x.name) return;
-    const clash = nameTaken(name, x.id);
-    if (clash) { alert(`"${clash.name}" already exists.`); return; }
-    x.name = name;
-    save("Renamed ✓");
-  } else if (b.dataset.remove) {
-    if (!confirm(`Remove "${x.name}"?\n\nIt will be hidden from the exercise list. Its history is kept, and you can restore it later.`)) return;
-    x.removed = true;
-    save("Removed");
-  } else if (b.dataset.restore) {
-    x.removed = false;
-    save("Restored ✓");
-  }
-  renderExercises();
-});
-
-// Changing an exercise's muscle group
-$("exercisesContent").addEventListener("change", ev => {
-  const id = ev.target.dataset.exgroup;
-  if (!id) return;
-  exById(Number(id)).group = ev.target.value;
-  save();
-  renderExercises();
-});
 
 switchTab("log");
 </script>
