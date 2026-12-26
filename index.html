@@ -93,6 +93,15 @@
   .btn.wide { display: block; width: 100%; margin-top: 6px; }
   .btn.small { padding: 8px 12px; font-size: 0.9rem; }
 
+  /* Button that looks like a dropdown and opens the picker */
+  .picker-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+    font-size: 1.1rem; font-weight: 600; color: var(--text);
+    background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238B9690' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+    border: 1px solid var(--border); border-radius: 12px; padding: 13px 38px 13px 14px;
+  }
+  .picker-btn .tag { margin-left: auto; }
+
   /* ---------- WEIGHT STEPPER ---------- */
   .stepper { display: flex; gap: 8px; }
   .stepper input { flex: 1; min-width: 0; }
@@ -126,10 +135,6 @@
   .last-main { font-weight: 600; }
   .last-note { color: var(--muted); font-size: 0.9rem; font-style: italic; margin-top: 2px; }
 
-  /* ---------- NEW EXERCISE (inline) ---------- */
-  .newex { background: var(--tint); border-radius: 12px; padding: 12px; margin: -4px 0 14px; }
-  .newex input { margin-bottom: 10px; }
-
   /* ---------- TAGS & ENTRIES ---------- */
   .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
   .tag.legs  { background: var(--legs-bg);  color: var(--legs-fg); }
@@ -146,7 +151,7 @@
 
   /* ---------- SEGMENTED TOGGLE ---------- */
   .seg { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
-  .seg button { flex: 1; border: none; background: none; padding: 10px; border-radius: 9px; color: var(--muted); font-weight: 600; }
+  .seg button { flex: 1; border: none; background: none; padding: 10px 4px; border-radius: 9px; color: var(--muted); font-weight: 600; }
   .seg button.active { background: var(--tint); color: var(--accent); }
 
   /* ---------- EXERCISES TAB ---------- */
@@ -161,11 +166,11 @@
   /* ---------- BOTTOM TAB BAR ---------- */
   nav.tabs {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-    display: flex; justify-content: center; gap: 4px;
+    display: flex; justify-content: center; gap: 2px;
     background: var(--card); border-top: 1px solid var(--border);
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
   }
-  nav.tabs button { flex: 1; max-width: 150px; border: none; background: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; padding: 11px 4px; border-radius: 12px; }
+  nav.tabs button { flex: 1; max-width: 130px; border: none; background: none; color: var(--muted); font-weight: 600; font-size: 0.82rem; padding: 11px 2px; border-radius: 12px; }
   nav.tabs button.active { background: var(--tint); color: var(--accent); }
 
   /* ---------- EDIT SHEET ---------- */
@@ -173,6 +178,56 @@
   .sheet-card { background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
   .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .sheet-head h2 { margin: 0; font-size: 1.2rem; }
+
+  /* ---------- EXERCISE PICKER ---------- */
+  .picker { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+  .picker-inner { max-width: 640px; margin: 0 auto; }
+  .picker-head { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 14px 0 12px; }
+  .picker-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .picker-title h2 { margin: 0; font-size: 1.2rem; }
+  .newex { background: var(--tint); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .newex input { margin-bottom: 10px; }
+  .pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .pick-recent {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+    min-height: 62px; padding: 10px 12px; text-align: left; font-weight: 600; font-size: 1rem;
+    color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .pick-recent .tag, .pick-row .tag { margin-left: 0; }
+  .pick-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+    text-align: left; background: none; border: none; border-top: 1px solid var(--border);
+    padding: 14px 6px; color: var(--text); font-size: 1.05rem;
+  }
+  .pick-row:first-child { border-top: none; }
+  .pick-recent.sel, .pick-row.sel { background: var(--tint); border-color: var(--accent); border-radius: 12px; }
+
+  /* ---------- PROGRESS ---------- */
+  .readout { font-weight: 600; min-height: 1.4em; margin-bottom: 6px; }
+  .chart { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart line, .chart text, .chart .bar, .chart .line, .chart .dot { pointer-events: none; }
+  .chart .grid { stroke: var(--border); stroke-width: 1; }
+  .chart .axis { fill: var(--muted); font-size: 10px; font-family: inherit; }
+  .chart .hit, .chart .hitdot { fill: transparent; cursor: pointer; }
+  .chart .hit.sel, .chart .hitdot.sel { fill: var(--tint); }
+  .chart .bar.accent { fill: var(--accent); }
+  .chart .bar.legs  { fill: var(--legs-fg); }
+  .chart .bar.arms  { fill: var(--arms-fg); }
+  .chart .bar.upper { fill: var(--upper-fg); }
+  .chart .bar.other { fill: var(--other-fg); }
+  .chart .bar.inprog { opacity: 0.45; }
+  .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dot { fill: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .sw-legs { background: var(--legs-fg); } .sw-arms { background: var(--arms-fg); }
+  .sw-upper { background: var(--upper-fg); } .sw-other { background: var(--other-fg); }
+  .chart-note { color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
+  .pr-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; }
+  .pr-row + .pr-row { border-top: 1px solid var(--border); }
+  .pr-name { color: var(--muted); font-size: 0.9rem; }
+  .pr-val { font-weight: 650; font-size: 1.1rem; text-align: right; }
+  .pr-sub { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
 
   .version { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 6px 0 14px; }
 </style>
@@ -202,6 +257,11 @@
       <button data-view="exercise">By exercise</button>
     </div>
     <div id="historyContent"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="tab-progress" class="tab hidden">
+    <div id="progressContent"></div>
   </section>
 
   <!-- EXERCISES -->
@@ -246,6 +306,7 @@
 <nav class="tabs">
   <button data-tab="log">Log</button>
   <button data-tab="history">History</button>
+  <button data-tab="progress">Progress</button>
   <button data-tab="exercises">Exercises</button>
   <button data-tab="export">Export</button>
 </nav>
@@ -261,13 +322,38 @@
   </div>
 </div>
 
+<!-- Exercise picker (full screen) -->
+<div id="picker" class="picker hidden">
+  <div class="picker-inner">
+    <div class="picker-head">
+      <div class="picker-title">
+        <h2 id="pickerTitle">Choose exercise</h2>
+        <button id="pickerClose" class="btn ghost">Close</button>
+      </div>
+      <div class="row">
+        <input id="pickerSearch" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search">
+        <button id="pickerNewBtn" class="btn">+ New</button>
+      </div>
+      <div id="pickerNew" class="newex hidden">
+        <input id="pickerNewName" placeholder="New exercise name" maxlength="60" autocomplete="off" enterkeyhint="done">
+        <div class="row">
+          <select id="pickerNewGroup"></select>
+          <button id="pickerNewAdd" class="btn">Add</button>
+        </div>
+        <button id="pickerNewCancel" class="btn ghost">Cancel</button>
+      </div>
+    </div>
+    <div id="pickerList"></div>
+  </div>
+</div>
+
 <script>
 "use strict";
 
 // =====================================================================
 // SETTINGS
 // =====================================================================
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 const STORAGE_KEY = "workoutLogger";
 const SAFETY_KEY = "workoutLogger_beforeRestore";
 const GROUPS = ["Legs", "Arms", "Upper body", "Other"];
@@ -276,6 +362,7 @@ const RECENT_COUNT = 10;   // exercises shown under "Recent"
 const DEFAULT_SETS = 3;    // empty set rows in a new entry
 const WEIGHT_STEP = 1.25;  // kg per −/+ tap
 const BACKUP_DAYS = 7;     // reminder after this many days
+const RANGES = [["4w", "4 weeks", 4], ["12w", "12 weeks", 12], ["6m", "6 months", 26], ["all", "All", null]];
 
 // =====================================================================
 // SMALL HELPERS
@@ -294,10 +381,13 @@ function localDate(d = new Date()) {   // "2025-01-15" in local time
 function localTimestamp(d = new Date()) {   // "2025-01-15T18:32:05"
   return `${localDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
-function fmtDate(iso) {   // "2025-01-15" -> "Wed 15 Jan 2025"
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB",
+function isoToDate(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
+function fmtDate(iso) {   // "Wed 15 Jan 2025"
+  return isoToDate(iso).toLocaleDateString("en-GB",
     { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+function fmtShort(iso) {  // "15 Jan"
+  return isoToDate(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 function fmtDay(iso) {   // adds "Today · " / "Yesterday · "
   const yest = new Date(); yest.setDate(yest.getDate() - 1);
@@ -305,6 +395,8 @@ function fmtDay(iso) {   // adds "Today · " / "Yesterday · "
   if (iso === localDate(yest)) return "Yesterday · " + fmtDate(iso);
   return fmtDate(iso);
 }
+function addDays(iso, n) { const d = isoToDate(iso); d.setDate(d.getDate() + n); return localDate(d); }
+function weekStart(iso) { return addDays(iso, -((isoToDate(iso).getDay() + 6) % 7)); }   // Monday
 
 // Accepts "82.5" or "82,5". Returns null for empty or invalid input.
 function parseNum(value) {
@@ -317,6 +409,10 @@ function parseIntSafe(value) {
   const n = parseNum(value);
   return n == null ? null : Math.round(n);
 }
+
+const fmtNum = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+const fmtInt = v => Math.round(v).toLocaleString("en-GB");
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // =====================================================================
 // STORAGE
@@ -484,26 +580,6 @@ function groupOptions(selected, withPlaceholder = false) {
     GROUPS.map(g => `<option ${g === selected ? "selected" : ""}>${g}</option>`).join("");
 }
 
-// Dropdown: Recent (last 10), then each muscle group sorted by most recent use
-function exerciseOptions(selectedId, isLog) {
-  const used = lastUsed();
-  const active = data.exercises.filter(x => !x.removed);
-  const recency = (a, b) => (used[b.id] || "").localeCompare(used[a.id] || "") || a.name.localeCompare(b.name);
-  const opt = x => `<option value="${x.id}">${esc(x.name)}</option>`;
-
-  let html = isLog ? `<option value="" disabled ${selectedId == null ? "selected" : ""}>Choose exercise…</option>` : "";
-  const recent = active.filter(x => used[x.id]).sort(recency).slice(0, RECENT_COUNT);
-  if (recent.length) html += `<optgroup label="Recent">${recent.map(opt).join("")}</optgroup>`;
-  for (const g of GROUPS) {
-    const list = active.filter(x => x.group === g).sort(recency);
-    if (list.length) html += `<optgroup label="${g}">${list.map(opt).join("")}</optgroup>`;
-  }
-  const current = exById(selectedId);
-  if (current && current.removed) html += `<optgroup label="Removed">${opt(current)}</optgroup>`;
-  if (isLog) html += `<optgroup label="—"><option value="new">+ New exercise…</option></optgroup>`;
-  return html;
-}
-
 function exerciseName(id) {
   const ex = exById(id);
   return ex ? ex.name : "Unknown exercise";
@@ -533,38 +609,110 @@ function addExercise(name, group) {   // caller must save()
 }
 
 // =====================================================================
-// BACK BUTTON SUPPORT (edit sheet and "new exercise" panel)
+// BACK BUTTON SUPPORT (edit sheet and picker; they can be stacked)
 // =====================================================================
-let overlayOpen = null;   // "sheet" | "newex" | null
+const overlays = [];   // open overlays, newest last
+let ignorePops = 0;    // history steps we removed ourselves
 
 function pushOverlay(name) {
-  if (overlayOpen) {
-    if (overlayOpen === "newex") hideNewEx();
-    history.replaceState({ overlay: name }, "");
-  } else {
-    history.pushState({ overlay: name }, "");
-  }
-  overlayOpen = name;
+  overlays.push(name);
+  history.pushState({ overlay: name }, "");
 }
 
 // Called when an overlay is closed with an on-screen button
-function dismissOverlay() {
-  if (!overlayOpen) return;
-  overlayOpen = null;
-  history.back();   // removes the extra history step; the popstate handler ignores it
+function dismissOverlay(name) {
+  const i = overlays.lastIndexOf(name);
+  if (i === -1) return;
+  overlays.splice(i, 1);
+  ignorePops++;
+  history.back();
 }
 
 window.addEventListener("popstate", () => {
-  const name = overlayOpen;
-  if (!name) return;
-  overlayOpen = null;
-  if (name === "sheet") { if (!closeEdit()) pushOverlay("sheet"); }
-  else if (name === "newex") hideNewEx();
+  if (ignorePops > 0) { ignorePops--; return; }
+  const name = overlays.pop();
+  if (name === "picker") hidePicker();
+  else if (name === "sheet") { if (!closeEdit()) pushOverlay("sheet"); }
 });
 
-function hideNewEx() {
-  const panel = $("logForm").querySelector("[data-newex]");
-  if (panel) panel.classList.add("hidden");
+// =====================================================================
+// EXERCISE PICKER
+// =====================================================================
+// mode: "log" | "edit" | "progress"
+// current: { type: "exercise", id } | { type: "all" } | { type: "group", group }
+let picker = null;
+
+function openPicker(mode, current, onSelect) {
+  picker = { mode, current, onSelect };
+  $("pickerTitle").textContent = mode === "progress" ? "Show progress for" : "Choose exercise";
+  $("pickerSearch").value = "";
+  $("pickerNewBtn").classList.toggle("hidden", mode === "progress");
+  $("pickerNew").classList.add("hidden");
+  renderPickerList();
+  $("picker").classList.remove("hidden");
+  $("picker").scrollTop = 0;
+  document.body.classList.add("noscroll");
+  pushOverlay("picker");
+}
+
+function hidePicker() {
+  $("picker").classList.add("hidden");
+  picker = null;
+  if ($("sheet").classList.contains("hidden")) document.body.classList.remove("noscroll");
+}
+
+function closePicker() {
+  hidePicker();
+  dismissOverlay("picker");
+}
+
+function choosePicked(value) {
+  if (!picker) return;
+  const callback = picker.onSelect;
+  closePicker();
+  callback(value);
+}
+
+function renderPickerList() {
+  if (!picker) return;
+  const q = $("pickerSearch").value.trim().toLowerCase();
+  const prog = picker.mode === "progress";
+  const cur = picker.current || {};
+  const used = lastUsed();
+  const recency = (a, b) => (used[b.id] || "").localeCompare(used[a.id] || "") || a.name.localeCompare(b.name);
+  // Progress: only exercises with history (including removed). Logging: active exercises.
+  const pool = data.exercises.filter(x => prog ? used[x.id] : !x.removed);
+  const isSel = x => cur.type === "exercise" && cur.id === x.id;
+  const label = x => esc(x.name) + (x.removed ? ` <span class="muted small">(removed)</span>` : "");
+  const row = (x, showTag) => `<button class="pick-row ${isSel(x) ? "sel" : ""}" data-pick="${x.id}">
+      <span>${label(x)}</span>${showTag ? tag(x.group) : ""}</button>`;
+
+  let h = "";
+  if (q) {
+    const list = pool.filter(x => x.name.toLowerCase().includes(q)).sort(recency);
+    h = list.length
+      ? `<div class="card">${list.map(x => row(x, true)).join("")}</div>`
+      : `<p class="muted">No match.${prog ? "" : " Tap “+ New” to add it."}</p>`;
+  } else {
+    if (prog) {
+      h += `<div class="label">Overview</div><div class="pick-grid">
+          <button class="pick-recent ${cur.type === "all" ? "sel" : ""}" data-scope="all">All exercises</button>
+          ${GROUPS.map(g => `<button class="pick-recent ${cur.type === "group" && cur.group === g ? "sel" : ""}" data-scope="${g}">${tag(g)}</button>`).join("")}
+        </div>`;
+    }
+    const recent = pool.filter(x => used[x.id]).sort(recency).slice(0, RECENT_COUNT);
+    if (recent.length) {
+      h += `<div class="label">Recent</div><div class="pick-grid">${recent.map(x =>
+        `<button class="pick-recent ${isSel(x) ? "sel" : ""}" data-pick="${x.id}"><span>${esc(x.name)}</span>${tag(x.group)}</button>`
+      ).join("")}</div>`;
+    }
+    for (const g of GROUPS) {
+      const list = pool.filter(x => x.group === g).sort(recency);
+      if (list.length) h += `<div class="card"><div class="group-head">${tag(g)}</div>${list.map(x => row(x, false)).join("")}</div>`;
+    }
+    if (!pool.length) h += `<p class="muted">${prog ? "Log some workouts first." : "No exercises yet. Tap “+ New”."}</p>`;
+  }
+  $("pickerList").innerHTML = h;
 }
 
 // =====================================================================
@@ -605,6 +753,7 @@ function lastTimeHtml(e) {
 function formHtml(e, mode) {
   const isLog = mode === "log";
   const openW = forms[mode].openW;
+  const ex = exById(e.exerciseId);
   let h = "";
 
   if (isLog && e.date !== localDate()) h += `
@@ -613,18 +762,10 @@ function formHtml(e, mode) {
       <button class="btn small" data-a="today">Back to today</button>
     </div>`;
 
-  h += `<label class="field"><span>Exercise</span>
-      <select data-f="exercise">${exerciseOptions(e.exerciseId, isLog)}</select></label>`;
-
-  if (isLog) h += `
-    <div class="newex hidden" data-newex>
-      <input data-newname placeholder="New exercise name" maxlength="60" autocomplete="off" enterkeyhint="done">
-      <div class="row">
-        <select data-newgroup>${groupOptions(null, true)}</select>
-        <button class="btn" data-a="newAdd">Add</button>
-      </div>
-      <button class="btn ghost" data-a="newCancel">Cancel</button>
-    </div>`;
+  h += `<div class="field"><span>Exercise</span>
+      <button class="picker-btn" data-a="pick">${ex
+        ? `<span>${esc(ex.name)}</span>${tag(ex.group)}`
+        : `<span class="muted">Choose exercise…</span>`}</button></div>`;
 
   if (e.exerciseId == null) return h + `<p class="muted">Pick an exercise to start logging.</p>`;
 
@@ -674,7 +815,6 @@ function renderForm(mode, focus) {
   const el = $(f.el);
   if (!e) { el.innerHTML = ""; return; }
   el.innerHTML = formHtml(e, mode);
-  el.querySelector('[data-f="exercise"]').value = e.exerciseId == null ? "" : String(e.exerciseId);
   if (focus) { const target = focus(el); if (target) target.focus(); }
 }
 
@@ -694,6 +834,7 @@ function persist(mode, e) {
 // Choosing an exercise. In the Log tab, an entry with reps is finished first
 // so it can't be overwritten.
 function selectExercise(mode, e, id) {
+  if (id === e.exerciseId) return;
   if (mode === "log" && e.id != null && filledSets(e).length) {
     finishEntry(e);
     data.draftId = null;
@@ -719,7 +860,7 @@ function bindForm(mode) {
   // Typing: update data and save, without redrawing (keeps the keyboard open)
   el.addEventListener("input", ev => {
     const t = ev.target, f = t.dataset.f;
-    if (!f || f === "exercise" || f === "date") return;
+    if (!f || f === "date") return;
     const e = forms[mode].entry();
     const i = Number(t.dataset.i);
     if (f === "note") {
@@ -742,11 +883,6 @@ function bindForm(mode) {
   el.addEventListener("keydown", ev => {
     if (ev.key !== "Enter") return;
     const t = ev.target;
-    if (t.matches("[data-newname]")) {
-      ev.preventDefault();
-      el.querySelector('[data-a="newAdd"]').click();
-      return;
-    }
     if (t.tagName !== "INPUT" || !t.dataset.f || t.type === "date") return;
     ev.preventDefault();
     const fields = [...el.querySelectorAll('input[data-f]:not([type="date"])')];
@@ -754,26 +890,15 @@ function bindForm(mode) {
     if (next) next.focus(); else t.blur();
   });
 
-  // Dropdowns and the date picker
+  // Date picker
   el.addEventListener("change", ev => {
     const t = ev.target;
+    if (t.dataset.f !== "date") return;
     const e = forms[mode].entry();
-    if (t.dataset.f === "date") {
-      e.date = t.value || localDate();
-      if (mode === "log") stickyDate = e.date !== localDate() ? e.date : null;
-      persist(mode, e);
-      if (mode === "log") renderForm("log");
-    }
-    if (t.dataset.f === "exercise") {
-      if (t.value === "new") {
-        t.value = e.exerciseId == null ? "" : String(e.exerciseId);
-        pushOverlay("newex");
-        el.querySelector("[data-newex]").classList.remove("hidden");
-        el.querySelector("[data-newname]").focus();
-        return;
-      }
-      selectExercise(mode, e, Number(t.value));
-    }
+    e.date = t.value || localDate();
+    if (mode === "log") stickyDate = e.date !== localDate() ? e.date : null;
+    persist(mode, e);
+    if (mode === "log") renderForm("log");
   });
 
   // Buttons
@@ -786,6 +911,11 @@ function bindForm(mode) {
     const openW = forms[mode].openW;
 
     switch (b.dataset.a) {
+      case "pick":
+        openPicker(mode, { type: "exercise", id: e.exerciseId },
+          v => selectExercise(mode, forms[mode].entry(), v.id));
+        break;
+
       case "step": {
         const inp = el.querySelector('[data-f="weight"]');
         const current = parseNum(inp.value) ?? 0;
@@ -841,22 +971,6 @@ function bindForm(mode) {
         renderLog();
         break;
 
-      case "newAdd": {
-        const ex = addExercise(el.querySelector("[data-newname]").value,
-                               el.querySelector("[data-newgroup]").value);
-        if (!ex) return;
-        hideNewEx();
-        dismissOverlay();
-        save("Exercise added ✓");
-        selectExercise(mode, e, ex.id);
-        break;
-      }
-
-      case "newCancel":
-        hideNewEx();
-        dismissOverlay();
-        break;
-
       case "finish":
         if (!finishEntry(e)) return;
         data.draftId = null;
@@ -868,7 +982,7 @@ function bindForm(mode) {
         break;
 
       case "done":
-        if (closeEdit()) dismissOverlay();
+        if (closeEdit()) dismissOverlay("sheet");
         break;
 
       case "delete":
@@ -876,7 +990,7 @@ function bindForm(mode) {
         deleteEntry(e.id);
         editing = null;
         hideSheet();
-        dismissOverlay();
+        dismissOverlay("sheet");
         save("Deleted");
         renderAll();
         break;
@@ -916,7 +1030,7 @@ function hideSheet() {
 }
 
 // =====================================================================
-// TABS
+// LOG & HISTORY TABS
 // =====================================================================
 function entryRow(e, showDate = false) {
   const ex = exById(e.exerciseId);
@@ -1005,6 +1119,266 @@ function renderHistory() {
   $("histExSelect").onchange = ev => { histEx = Number(ev.target.value); renderHistory(); };
 }
 
+// =====================================================================
+// PROGRESS TAB
+// =====================================================================
+let progScope = { type: "all" };
+let progRange = "12w";
+let chartDetails = {};   // chart id -> text shown when a bar/point is tapped
+
+function inScope(e) {
+  if (progScope.type === "all") return true;
+  if (progScope.type === "exercise") return e.exerciseId === progScope.id;
+  return exById(e.exerciseId)?.group === progScope.group;
+}
+
+function scopeButtonHtml() {
+  if (progScope.type === "all") return `<span>All exercises</span>`;
+  if (progScope.type === "group") return `<span>Muscle group</span>${tag(progScope.group)}`;
+  const ex = exById(progScope.id);
+  return `<span>${esc(ex.name)}</span>${tag(ex.group)}`;
+}
+
+// List of week start dates (Mondays), oldest first, ending with the current week
+function weekList(range, firstDate) {
+  const last = weekStart(localDate());
+  const count = RANGES.find(r => r[0] === range)[2];
+  let first;
+  if (count) first = addDays(last, -7 * (count - 1));
+  else first = firstDate && weekStart(firstDate) < last ? weekStart(firstDate) : last;
+  const weeks = [];
+  for (let w = first; w <= last; w = addDays(w, 7)) weeks.push(w);
+  return weeks;
+}
+
+// Round axis maximum up to a tidy number (2, 4, 6, 8, 10, 20, 40…)
+function niceMax(v) {
+  if (!(v > 0)) return 2;
+  const p = 10 ** Math.floor(Math.log10(v));
+  const m = [1, 2, 4, 6, 8, 10].find(c => v / p <= c + 1e-9);
+  return Math.max(2, m * p);
+}
+
+// Chart geometry (SVG units; the chart scales to screen width)
+const CW = 320, CH = 150, PL = 34, PR = 6, PT = 8, PB = 22;
+const r1 = v => Math.round(v * 10) / 10;
+
+// stacks: [{ cls, values: [...] }]. More than one stack = stacked bars.
+function barChart(id, weeks, stacks, opt = {}) {
+  const n = weeks.length;
+  const totals = weeks.map((_, i) => stacks.reduce((t, s) => t + (s.values[i] ?? 0), 0));
+  const max = opt.max ?? niceMax(Math.max(0, ...totals));
+  const pw = CW - PL - PR, ph = CH - PT - PB, slot = pw / n, bw = Math.max(1, slot * 0.7);
+  const y = v => PT + ph - (v / max) * ph;
+  const fy = opt.fmtY || fmtNum;
+
+  let s = `<svg viewBox="0 0 ${CW} ${CH}" class="chart">`;
+  weeks.forEach((_, i) => {
+    s += `<rect class="hit${i === n - 1 ? " sel" : ""}" data-chart="${id}" data-i="${i}" x="${r1(PL + i * slot)}" y="${PT}" width="${r1(slot)}" height="${ph}" rx="3"/>`;
+  });
+  for (const v of [0, max / 2, max]) {
+    s += `<line class="grid" x1="${PL}" x2="${CW - PR}" y1="${r1(y(v))}" y2="${r1(y(v))}"/>` +
+         `<text class="axis" x="${PL - 6}" y="${r1(y(v) + 3.5)}" text-anchor="end">${fy(v)}</text>`;
+  }
+  weeks.forEach((_, i) => {
+    let base = 0;
+    for (const st of stacks) {
+      const v = st.values[i];
+      if (!v) continue;
+      s += `<rect class="bar ${st.cls}${i === n - 1 ? " inprog" : ""}" x="${r1(PL + i * slot + (slot - bw) / 2)}" y="${r1(y(base + v))}" width="${r1(bw)}" height="${r1(y(base) - y(base + v))}"/>`;
+      base += v;
+    }
+  });
+  const labelIdx = n <= 4 ? weeks.map((_, i) => i) : [...new Set([0, Math.floor((n - 1) / 2), n - 1])];
+  for (const i of labelIdx) {
+    const anchor = n <= 4 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+    const x = anchor === "start" ? PL + i * slot : anchor === "end" ? PL + (i + 1) * slot : PL + (i + 0.5) * slot;
+    s += `<text class="axis" x="${r1(x)}" y="${CH - 6}" text-anchor="${anchor}">${fmtShort(weeks[i])}</text>`;
+  }
+  return s + "</svg>";
+}
+
+// points: [{ date, v }] oldest first; x axis is real time from startIso to endIso
+function lineChart(id, points, startIso, endIso) {
+  const dn = iso => isoToDate(iso).getTime() / 86400000;
+  const d0 = dn(startIso), d1 = Math.max(dn(endIso), dn(points[points.length - 1].date));
+  const vals = points.map(p => p.v);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const padV = hi > lo ? (hi - lo) * 0.15 : Math.max(1, hi * 0.1);
+  lo = Math.max(0, Math.floor(lo - padV));
+  hi = Math.ceil(hi + padV);
+  const pw = CW - PL - PR, ph = CH - PT - PB;
+  const x = iso => d1 > d0 ? PL + (dn(iso) - d0) / (d1 - d0) * pw : PL + pw / 2;
+  const y = v => PT + ph - (v - lo) / (hi - lo) * ph;
+
+  let s = `<svg viewBox="0 0 ${CW} ${CH}" class="chart">`;
+  for (const v of [lo, (lo + hi) / 2, hi]) {
+    s += `<line class="grid" x1="${PL}" x2="${CW - PR}" y1="${r1(y(v))}" y2="${r1(y(v))}"/>` +
+         `<text class="axis" x="${PL - 6}" y="${r1(y(v) + 3.5)}" text-anchor="end">${fmtNum(v)}</text>`;
+  }
+  points.forEach((p, i) => {
+    s += `<circle class="hitdot${i === points.length - 1 ? " sel" : ""}" data-chart="${id}" data-i="${i}" cx="${r1(x(p.date))}" cy="${r1(y(p.v))}" r="12"/>`;
+  });
+  s += `<polyline class="line" points="${points.map(p => `${r1(x(p.date))},${r1(y(p.v))}`).join(" ")}"/>`;
+  points.forEach(p => { s += `<circle class="dot" cx="${r1(x(p.date))}" cy="${r1(y(p.v))}" r="3.5"/>`; });
+  s += `<text class="axis" x="${PL}" y="${CH - 6}" text-anchor="start">${fmtShort(startIso)}</text>` +
+       `<text class="axis" x="${CW - PR}" y="${CH - 6}" text-anchor="end">${fmtShort(endIso)}</text>`;
+  return s + "</svg>";
+}
+
+function chartCard(id, title, svg, details, extra = "") {
+  chartDetails[id] = details;
+  return `<div class="card">
+      <div class="label">${title}</div>
+      <p class="readout" id="ro-${id}">${esc(details[details.length - 1] ?? "")}</p>
+      ${svg}${extra}
+    </div>`;
+}
+
+// All-time records for one exercise
+function prCard(entries, bwOnly) {
+  const sets = [];
+  for (const e of entries) for (const s of filledSets(e)) sets.push({ w: effWeight(e, s) ?? 0, r: s.reps, date: e.date });
+  const pick = better => sets.reduce((best, s) => (!best || better(s, best)) ? s : best, null);
+  const row = (name, val, sub) => `<div class="pr-row"><span class="pr-name">${name}</span>
+      <span class="pr-val">${val}<br><span class="pr-sub">${sub}</span></span></div>`;
+  let rows = "";
+
+  if (bwOnly) {
+    const most = pick((s, b) => s.r > b.r);
+    const perDay = {};
+    for (const s of sets) perDay[s.date] = (perDay[s.date] || 0) + s.r;
+    const bestDay = Object.entries(perDay).sort((a, b) => b[1] - a[1])[0];
+    rows += row("Most reps in a set", `${most.r} reps`, esc(fmtDate(most.date)));
+    rows += row("Most reps in a session", `${bestDay[1]} reps`, esc(fmtDate(bestDay[0])));
+  } else {
+    const heavy = pick((s, b) => s.w > b.w || (s.w === b.w && s.r > b.r));
+    const e1 = s => s.r === 1 ? s.w : s.w * (1 + s.r / 30);   // Epley formula
+    const best1 = sets.filter(s => s.w > 0).reduce((b, s) => (!b || e1(s) > e1(b)) ? s : b, null);
+    const most = pick((s, b) => s.r > b.r || (s.r === b.r && s.w > b.w));
+    rows += row("Heaviest set", `${fmtW(heavy.w)} × ${heavy.r}`, esc(fmtDate(heavy.date)));
+    rows += row("Best estimated 1RM", `≈ ${Math.round(e1(best1) * 2) / 2} kg`,
+                `from ${fmtW(best1.w)} × ${best1.r} · ${esc(fmtDate(best1.date))}`);
+    rows += row("Most reps in a set", `${most.r} @ ${fmtW(most.w)}`, esc(fmtDate(most.date)));
+  }
+  return `<div class="card"><div class="label">All-time records</div>${rows}
+      ${bwOnly ? "" : `<p class="chart-note">1RM is an estimate (Epley formula), less reliable above ~10 reps.</p>`}</div>`;
+}
+
+// Top set per session for one exercise (best reps for bodyweight-only exercises)
+function trendCard(entries, bwOnly, startIso) {
+  const title = bwOnly ? "Best set per session (reps)" : "Top-set weight per session (kg)";
+  const byDate = {};
+  for (const e of entries) for (const s of filledSets(e)) {
+    const w = effWeight(e, s) ?? 0, cur = byDate[e.date];
+    const better = !cur || (bwOnly ? s.reps > cur.r : (w > cur.w || (w === cur.w && s.reps > cur.r)));
+    if (better) byDate[e.date] = { w, r: s.reps };
+  }
+  const dates = Object.keys(byDate).sort();
+  if (!dates.length) return `<div class="card"><div class="label">${title}</div><p class="muted">No sessions in this period.</p></div>`;
+  const points = dates.map(d => ({ date: d, v: bwOnly ? byDate[d].r : byDate[d].w }));
+  const details = dates.map(d => bwOnly
+    ? `${fmtDay(d)}: ${byDate[d].r} reps`
+    : `${fmtDay(d)}: ${fmtW(byDate[d].w)} × ${byDate[d].r}`);
+  return chartCard("trend", title, lineChart("trend", points, startIso, localDate()), details);
+}
+
+function renderProgress() {
+  const out = $("progressContent");
+  if (progScope.type === "exercise" && !exById(progScope.id)) progScope = { type: "all" };
+  chartDetails = {};
+
+  const scoped = data.entries.filter(e => inScope(e) && filledSets(e).length);
+  const weeks = weekList(progRange, scoped.map(e => e.date).sort()[0]);
+  const n = weeks.length;
+  const start = weeks[0], end = addDays(weeks[n - 1], 6);
+  const inRange = scoped.filter(e => e.date >= start && e.date <= end);
+
+  let h = `<div class="card">
+      <div class="field"><span>Show</span><button class="picker-btn" id="progScopeBtn">${scopeButtonHtml()}</button></div>
+      <div class="seg" style="margin-bottom:0">${RANGES.map(([k, label]) =>
+        `<button data-range="${k}" class="${k === progRange ? "active" : ""}">${label}</button>`).join("")}</div>
+    </div>`;
+
+  if (!scoped.length) {
+    out.innerHTML = h + `<div class="card"><p class="muted">No logged sets for this selection yet.</p></div>`;
+    return;
+  }
+
+  const isEx = progScope.type === "exercise";
+  const bwOnly = isEx && !scoped.some(e => filledSets(e).some(s => (effWeight(e, s) ?? 0) > 0));
+  if (isEx) h += prCard(scoped, bwOnly) + trendCard(inRange, bwOnly, start);
+
+  // Weekly totals
+  const idx = Object.fromEntries(weeks.map((w, i) => [w, i]));
+  const zeros = () => Array(n).fill(0);
+  const sets = zeros(), reps = zeros(), vol = zeros(), withTarget = zeros(), hit = zeros();
+  const days = weeks.map(() => new Set());
+  const groupSets = Object.fromEntries(GROUPS.map(g => [g, zeros()]));
+  for (const e of inRange) {
+    const i = idx[weekStart(e.date)];
+    if (i == null) continue;
+    const g = exById(e.exerciseId)?.group || "Other";
+    days[i].add(e.date);
+    for (const s of filledSets(e)) {
+      sets[i]++; groupSets[g][i]++;
+      reps[i] += s.reps;
+      vol[i] += (effWeight(e, s) ?? 0) * s.reps;
+      if (e.target != null) { withTarget[i]++; if (s.reps >= e.target) hit[i]++; }
+    }
+  }
+  const wk = i => i === n - 1 ? "This week (so far)" : "Week of " + fmtShort(weeks[i]);
+  const inProgNote = `<p class="chart-note">The lighter bar is the current, unfinished week.</p>`;
+
+  // Sets (stacked by muscle group when showing all exercises)
+  if (progScope.type === "all") {
+    const legend = `<div class="legend">${GROUPS.map(g => `<span><i class="sw-${GROUP_CLASS[g]}"></i>${g}</span>`).join("")}</div>`;
+    h += chartCard("sets", "Sets per week",
+      barChart("sets", weeks, GROUPS.map(g => ({ cls: GROUP_CLASS[g], values: groupSets[g] }))),
+      weeks.map((_, i) => {
+        const parts = GROUPS.filter(g => groupSets[g][i]).map(g => `${g} ${groupSets[g][i]}`);
+        return `${wk(i)}: ${plural(sets[i], "set")}${parts.length ? " (" + parts.join(" · ") + ")" : ""}`;
+      }), legend + inProgNote);
+  } else {
+    h += chartCard("sets", "Sets per week", barChart("sets", weeks, [{ cls: "accent", values: sets }]),
+      weeks.map((_, i) => `${wk(i)}: ${plural(sets[i], "set")}`), inProgNote);
+  }
+
+  // Reps
+  h += chartCard("reps", "Reps per week", barChart("reps", weeks, [{ cls: "accent", values: reps }]),
+    weeks.map((_, i) => `${wk(i)}: ${plural(reps[i], "rep")}`));
+
+  // Volume
+  if (bwOnly) {
+    h += `<div class="card"><div class="label">Volume per week</div>
+        <p class="muted small">Not shown for bodyweight exercises (added weight is 0). See reps per week instead.</p></div>`;
+  } else {
+    h += chartCard("vol", "Volume per week (kg × reps)",
+      barChart("vol", weeks, [{ cls: "accent", values: vol.map(Math.round) }],
+        { fmtY: v => v >= 1000 ? fmtNum(v / 1000) + "k" : fmtNum(v) }),
+      weeks.map((_, i) => `${wk(i)}: ${fmtInt(vol[i])} kg`),
+      isEx ? "" : `<p class="chart-note">Bodyweight sets count as 0 kg.</p>`);
+  }
+
+  // Target hit rate
+  const rate = weeks.map((_, i) => withTarget[i] ? Math.round(hit[i] / withTarget[i] * 100) : null);
+  h += chartCard("hit", "Target hit rate (reps ≥ target)",
+    barChart("hit", weeks, [{ cls: "accent", values: rate }], { max: 100, fmtY: v => v + "%" }),
+    weeks.map((_, i) => withTarget[i]
+      ? `${wk(i)}: ${rate[i]}% (${hit[i]} of ${plural(withTarget[i], "set")})`
+      : `${wk(i)}: no sets with a target`));
+
+  // Training days
+  h += chartCard("days", progScope.type === "all" ? "Training days per week" : "Days trained per week",
+    barChart("days", weeks, [{ cls: "accent", values: days.map(d => d.size) }]),
+    weeks.map((_, i) => `${wk(i)}: ${plural(days[i].size, "day")}`));
+
+  out.innerHTML = h;
+}
+
+// =====================================================================
+// EXERCISES & EXPORT TABS
+// =====================================================================
 function renderExercises() {
   const active = data.exercises.filter(x => !x.removed);
   const removed = data.exercises.filter(x => x.removed);
@@ -1060,12 +1434,11 @@ function renderExport() {
   $("versionLabel").textContent = "Workout Logger v" + APP_VERSION;
 }
 
-const TAB_TITLES = { log: "Log", history: "History", exercises: "Exercises", export: "Export" };
-const TAB_RENDER = { log: renderLog, history: renderHistory, exercises: renderExercises, export: renderExport };
+const TAB_TITLES = { log: "Log", history: "History", progress: "Progress", exercises: "Exercises", export: "Export" };
+const TAB_RENDER = { log: renderLog, history: renderHistory, progress: renderProgress, exercises: renderExercises, export: renderExport };
 let currentTab = "log";
 
 function switchTab(name) {
-  if (overlayOpen === "newex") { hideNewEx(); dismissOverlay(); }
   currentTab = name;
   document.querySelectorAll(".tab").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -1162,6 +1535,7 @@ function parseBackup(text) {
 
 function resetSession() {
   pending = null; editing = null; stickyDate = null; histEx = null;
+  progScope = { type: "all" };
   forms.log.openW.clear(); forms.edit.openW.clear();
 }
 
@@ -1227,8 +1601,52 @@ document.addEventListener("click", ev => {
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { histView = b.dataset.view; renderHistory(); });
 
-$("sheetClose").onclick = () => { if (closeEdit()) dismissOverlay(); };
-$("sheet").onclick = ev => { if (ev.target.id === "sheet" && closeEdit()) dismissOverlay(); };
+$("sheetClose").onclick = () => { if (closeEdit()) dismissOverlay("sheet"); };
+$("sheet").onclick = ev => { if (ev.target.id === "sheet" && closeEdit()) dismissOverlay("sheet"); };
+
+// Picker
+$("pickerClose").onclick = closePicker;
+$("pickerSearch").addEventListener("input", renderPickerList);
+$("pickerSearch").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ev.target.blur(); } });
+$("pickerList").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-pick], [data-scope]");
+  if (!b) return;
+  if (b.dataset.pick) choosePicked({ type: "exercise", id: Number(b.dataset.pick) });
+  else if (b.dataset.scope === "all") choosePicked({ type: "all" });
+  else choosePicked({ type: "group", group: b.dataset.scope });
+});
+$("pickerNewBtn").onclick = () => {
+  $("pickerNewName").value = $("pickerSearch").value.trim();
+  $("pickerNewGroup").innerHTML = groupOptions(null, true);
+  $("pickerNew").classList.remove("hidden");
+  $("pickerNewName").focus();
+};
+$("pickerNewCancel").onclick = () => $("pickerNew").classList.add("hidden");
+$("pickerNewAdd").onclick = () => {
+  const ex = addExercise($("pickerNewName").value, $("pickerNewGroup").value);
+  if (!ex) return;
+  save("Exercise added ✓");
+  choosePicked({ type: "exercise", id: ex.id });
+};
+$("pickerNewName").addEventListener("keydown", ev => {
+  if (ev.key === "Enter") { ev.preventDefault(); $("pickerNewAdd").click(); }
+});
+
+// Progress tab: scope, range, and tapping bars/points
+$("progressContent").addEventListener("click", ev => {
+  if (ev.target.closest("#progScopeBtn")) {
+    openPicker("progress", progScope, v => { progScope = v; renderProgress(); });
+    return;
+  }
+  const r = ev.target.closest("[data-range]");
+  if (r) { progRange = r.dataset.range; renderProgress(); return; }
+  const p = ev.target.closest("[data-chart][data-i]");
+  if (p) {
+    const id = p.dataset.chart;
+    $("ro-" + id).textContent = chartDetails[id][Number(p.dataset.i)];
+    p.closest("svg").querySelectorAll(".hit, .hitdot").forEach(el => el.classList.toggle("sel", el === p));
+  }
+});
 
 // Export tab
 $("csvBtn").onclick = () => downloadFile(buildCsv(), `workouts_${localDate()}.csv`, "text/csv");
