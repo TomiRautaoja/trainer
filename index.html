@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F7F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
+<title>Workout Logger</title>
+<style>
+  /* ---------- COLORS (Emerald palette) ---------- */
+  :root {
+    --bg: #F4F7F5; --card: #FFFFFF; --text: #1A2420; --muted: #6B7771;
+    --accent: #16A05A; --on-accent: #FFFFFF; --tint: #E2F4EA;
+    --danger: #D14B4B; --border: #E1E7E3; --field: #F4F7F5;
+    --legs-bg: #E3EAF5;  --legs-fg: #3D5A85;
+    --arms-bg: #F6EEDC;  --arms-fg: #8A6420;
+    --upper-bg: #ECE6F5; --upper-fg: #634C8F;
+    --other-bg: #ECEEED; --other-fg: #5E6662;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E1311; --card: #171E1A; --text: #E6ECE8; --muted: #8B9690;
+      --accent: #34C77B; --on-accent: #0E1311; --tint: #1B3326;
+      --danger: #EF6B6B; --border: #26302B; --field: #0E1311;
+      --legs-bg: #1E2735;  --legs-fg: #9DB4D8;
+      --arms-bg: #2E281B;  --arms-fg: #D8BC85;
+      --upper-bg: #2A2436; --upper-fg: #BBA8DE;
+      --other-bg: #252A28; --other-fg: #A3ABA7;
+    }
+  }
+
+  /* ---------- BASE ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.4;
+    font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent;
+  }
+  body.noscroll { overflow: hidden; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.85rem; }
+  .mt { margin-top: 10px; }
+  p { margin: 4px 0; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    max-width: 640px; margin: 0 auto; padding: 16px 16px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  #saved { color: var(--accent); font-size: 0.9rem; font-weight: 600; opacity: 0; transition: opacity 0.25s; }
+  #saved.show { opacity: 1; }
+
+  main { max-width: 640px; margin: 0 auto; padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+
+  /* ---------- FORM ELEMENTS ---------- */
+  .field { display: block; margin-bottom: 14px; }
+  .field > span, .label {
+    display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+  }
+  input, select {
+    width: 100%; font: inherit; font-size: 1.05rem; color: var(--text);
+    background-color: var(--field); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; outline: none;
+  }
+  select {
+    appearance: none; -webkit-appearance: none; padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238B9690' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+  }
+  select.small { padding: 8px 32px 8px 10px; font-size: 0.95rem; }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--tint); }
+  input.invalid { border-color: var(--danger) !important; }
+  input.big { font-size: 1.6rem; font-weight: 650; text-align: center; padding: 10px; }
+  input.big::placeholder { font-size: 1rem; font-weight: 400; }
+  .row { display: flex; gap: 12px; }
+  .row > * { flex: 1; min-width: 0; }
+  .row > .btn { flex: 0 0 auto; }
+
+  /* ---------- BUTTONS ---------- */
+  button { font: inherit; cursor: pointer; }
+  .btn { border: none; border-radius: 12px; padding: 12px 16px; font-weight: 600; background: var(--tint); color: var(--accent); }
+  .btn.primary { display: block; width: 100%; padding: 15px; margin-top: 8px; font-size: 1.05rem; background: var(--accent); color: var(--on-accent); }
+  .btn.ghost { background: transparent; padding: 10px 0; }
+  .btn.danger { background: transparent; color: var(--danger); }
+  .btn.wide { display: block; width: 100%; margin-top: 6px; }
+  .btn.small { padding: 8px 12px; font-size: 0.9rem; }
+
+  /* ---------- SET ROWS ---------- */
+  .setrow { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+  .setlabel { width: 50px; flex: none; color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+  .setrow input { flex: 1; text-align: center; font-size: 1.4rem; font-weight: 650; padding: 8px; }
+  .icon {
+    flex: 0 0 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 0.85rem; font-weight: 600;
+  }
+  .icon.on { background: var(--tint); color: var(--accent); border-color: transparent; }
+  .icon.danger { color: var(--danger); }
+  .setw { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 60px; font-size: 0.85rem; color: var(--muted); }
+  .setw input { width: 90px; flex: none; padding: 8px; text-align: center; }
+
+  /* ---------- LAST TIME BOX ---------- */
+  .last { background: var(--tint); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .last.empty { background: transparent; border: 1px dashed var(--border); color: var(--muted); font-size: 0.9rem; }
+  .last-title { font-size: 0.75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .last-main { font-weight: 600; }
+  .last-note { color: var(--muted); font-size: 0.9rem; font-style: italic; margin-top: 2px; }
+
+  /* ---------- NEW EXERCISE (inline) ---------- */
+  .newex { background: var(--tint); border-radius: 12px; padding: 12px; margin: -4px 0 14px; }
+  .newex input { margin-bottom: 10px; }
+
+  /* ---------- TAGS & ENTRIES ---------- */
+  .tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .tag.legs  { background: var(--legs-bg);  color: var(--legs-fg); }
+  .tag.arms  { background: var(--arms-bg);  color: var(--arms-fg); }
+  .tag.upper { background: var(--upper-bg); color: var(--upper-fg); }
+  .tag.other { background: var(--other-bg); color: var(--other-fg); }
+  .tag.draft { background: var(--tint); color: var(--accent); }
+  .day-title { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .entry { display: block; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid var(--border); padding: 12px 0; color: inherit; }
+  .entry:first-of-type { border-top: none; }
+  .entry-name { font-weight: 600; }
+  .entry-sum { margin-top: 2px; font-size: 1.05rem; }
+  .entry-note { color: var(--muted); font-size: 0.9rem; font-style: italic; }
+
+  /* ---------- SEGMENTED TOGGLE ---------- */
+  .seg { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .seg button { flex: 1; border: none; background: none; padding: 10px; border-radius: 9px; color: var(--muted); font-weight: 600; }
+  .seg button.active { background: var(--tint); color: var(--accent); }
+
+  /* ---------- EXERCISES TAB ---------- */
+  .group-head { margin-bottom: 6px; }
+  .group-head .tag { margin-left: 0; font-size: 0.8rem; }
+  .exrow { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .exrow:first-of-type { border-top: none; }
+  .exname { flex: 1 1 100%; font-weight: 600; }
+  .exctrl { display: flex; gap: 8px; width: 100%; }
+  .exctrl select { flex: 1; }
+
+  /* ---------- BOTTOM TAB BAR ---------- */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: flex; justify-content: center; gap: 4px;
+    background: var(--card); border-top: 1px solid var(--border);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  nav.tabs button { flex: 1; max-width: 150px; border: none; background: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; padding: 11px 4px; border-radius: 12px; }
+  nav.tabs button.active { background: var(--tint); color: var(--accent); }
+
+  /* ---------- EDIT SHEET ---------- */
+  .sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-card { background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sheet-head h2 { margin: 0; font-size: 1.2rem; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 id="title">Log</h1>
+  <span id="saved"></span>
+</header>
+
+<main>
+  <!-- LOG -->
+  <section id="tab-log" class="tab">
+    <div id="logForm" class="card"></div>
+    <div class="card">
+      <div class="day-title">Today</div>
+      <div id="todayList"></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="tab-history" class="tab hidden">
+    <div class="seg">
+      <button data-view="date">By date</button>
+      <button data-view="exercise">By exercise</button>
+    </div>
+    <div id="historyContent"></div>
+  </section>
+
+  <!-- EXERCISES -->
+  <section id="tab-exercises" class="tab hidden">
+    <div id="exercisesContent"></div>
+  </section>
+
+  <!-- EXPORT -->
+  <section id="tab-export" class="tab hidden">
+    <div class="card">
+      <div class="label">CSV export (long format, one row per set)</div>
+      <p id="exportStats" class="muted"></p>
+      <button id="csvBtn" class="btn primary">Download CSV</button>
+      <button id="copyBtn" class="btn wide mt">Copy CSV to clipboard</button>
+    </div>
+    <div class="card">
+      <div class="label">Backup &amp; restore</div>
+      <p class="muted small">Coming in step 2. Until then, your data lives only in this browser, so keep this site fireproofed.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="log">Log</button>
+  <button data-tab="history">History</button>
+  <button data-tab="exercises">Exercises</button>
+  <button data-tab="export">Export</button>
+</nav>
+
+<!-- Edit sheet (opens when you tap a saved entry) -->
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2>Edit entry</h2>
+      <button id="sheetClose" class="btn ghost">Close</button>
+    </div>
+    <div id="editForm" class="card"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// =====================================================================
+// SETTINGS
+// =====================================================================
+const STORAGE_KEY = "workoutLogger";
+const GROUPS = ["Legs", "Arms", "Upper body", "Other"];
+const GROUP_CLASS = { "Legs": "legs", "Arms": "arms", "Upper body": "upper", "Other": "other" };
+const RECENT_COUNT = 10;   // how many exercises show under "Recent"
+const DEFAULT_SETS = 3;    // empty set rows in a new entry
+
+// =====================================================================
+// SMALL HELPERS
+// =====================================================================
+const $ = id => document.getElementById(id);
+
+function esc(text) {   // makes text safe to put inside HTML
+  return String(text ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const pad = n => String(n).padStart(2, "0");
+function localDate(d = new Date()) {   // "2025-01-15" in local time
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+function localTimestamp(d = new Date()) {   // "2025-01-15T18:32:05"
+  return `${localDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function fmtDay(iso) {   // "2025-01-15" -> "Today · Wed 15 Jan 2025"
+  const [y, m, d] = iso.split("-").map(Number);
+  const label = new Date(y, m - 1, d).toLocaleDateString("en-GB",
+    { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const yest = new Date(); yest.setDate(yest.getDate() - 1);
+  if (iso === localDate()) return "Today · " + label;
+  if (iso === localDate(yest)) return "Yesterday · " + label;
+  return label;
+}
+
+// Accepts "82.5" or "82,5". Returns null for empty or invalid input.
+function parseNum(value) {
+  const s = String(value).trim().replace(",", ".");
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+function parseIntSafe(value) {
+  const n = parseNum(value);
+  return n == null ? null : Math.round(n);
+}
+
+// =====================================================================
+// STORAGE
+// =====================================================================
+function defaultData() {
+  const starters = [
+    ["Squat", "Legs"], ["Deadlift", "Legs"], ["Romanian Deadlift", "Legs"], ["Leg Press", "Legs"],
+    ["Biceps Curl", "Arms"], ["Triceps Pushdown", "Arms"],
+    ["Bench Press", "Upper body"], ["Overhead Press", "Upper body"],
+    ["Barbell Row", "Upper body"], ["Pull-up", "Upper body"],
+    ["Hanging Leg Raise", "Other"]
+  ];
+  return {
+    schema: 1,
+    nextId: starters.length + 1,
+    exercises: starters.map(([name, group], i) => ({ id: i + 1, name, group, removed: false })),
+    entries: [],
+    draftId: null   // the entry currently open in the Log tab
+  };
+}
+
+function load() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return defaultData();
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    // Never silently overwrite unreadable data: keep a copy under another key
+    localStorage.setItem(STORAGE_KEY + "_unreadable_" + Date.now(), raw);
+    alert("Saved data could not be read. A copy was kept, and the app started fresh.");
+    return defaultData();
+  }
+}
+
+let data = load();
+data.exercises ??= []; data.entries ??= []; data.nextId ??= 1;
+
+function save(message = "Saved ✓") {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    flash(message);
+  } catch (err) {
+    alert("Could not save! Storage may be full or blocked.\n\n" + err.message);
+  }
+}
+
+let flashTimer;
+function flash(message) {
+  const el = $("saved");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+// Ask the browser not to auto-delete our data (may do nothing in DuckDuckGo)
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+// =====================================================================
+// DATA HELPERS
+// =====================================================================
+const exById = id => data.exercises.find(x => x.id === id);
+const filledSets = e => e.sets.filter(s => s.reps != null);       // empty rows are ignored
+const effWeight = (e, s) => (s.weight != null ? s.weight : e.weight); // per-set override wins
+const sortKey = e => `${e.date} ${e.created || ""}`;
+const byNewest = (a, b) => sortKey(b).localeCompare(sortKey(a));
+const byOldest = (a, b) => sortKey(a).localeCompare(sortKey(b));
+
+function lastUsed() {   // { exerciseId: sortKey of its most recent entry }
+  const map = {};
+  for (const e of data.entries) {
+    const k = sortKey(e);
+    if (!map[e.exerciseId] || k > map[e.exerciseId]) map[e.exerciseId] = k;
+  }
+  return map;
+}
+
+function newEntry(exerciseId = null) {
+  return {
+    id: null, exerciseId, date: localDate(),
+    weight: null, target: null,
+    sets: Array.from({ length: DEFAULT_SETS }, () => ({ reps: null, weight: null })),
+    note: "", created: null
+  };
+}
+
+function hasContent(e) {
+  return e.weight != null || e.target != null || e.note.trim() !== "" ||
+         e.sets.some(s => s.reps != null || s.weight != null);
+}
+
+function deleteEntry(id) {
+  data.entries = data.entries.filter(e => e.id !== id);
+  if (data.draftId === id) data.draftId = null;
+}
+
+// Removes empty set rows. Returns false if the user cancels.
+function finishEntry(e) {
+  if (e.id == null) return true;   // nothing was ever saved
+  if (filledSets(e).length === 0) {
+    if (!confirm("No reps entered. Discard this entry?")) return false;
+    deleteEntry(e.id);
+    return true;
+  }
+  e.sets = filledSets(e);
+  return true;
+}
+
+// =====================================================================
+// FORMATTING
+// =====================================================================
+const fmtW = w => (w == null ? "–" : w === 0 ? "BW" : `${w} kg`);
+
+function fmtReps(e) {   // "5, 5, 4 @ 90 kg"
+  const sets = filledSets(e);
+  if (!sets.length) return "no sets";
+  return sets.map(s => (s.weight != null && s.weight !== e.weight)
+    ? `${s.reps} @ ${fmtW(s.weight)}` : String(s.reps)).join(", ");
+}
+
+function summary(e) {
+  let text = `${fmtW(e.weight)} × ${fmtReps(e)}`;
+  if (e.target != null) text += ` (target ${e.target})`;
+  return text;
+}
+
+const tag = group => group ? `<span class="tag ${GROUP_CLASS[group] || "other"}">${esc(group)}</span>` : "";
+
+function groupOptions(selected, withPlaceholder = false) {
+  return (withPlaceholder ? `<option value="" disabled ${selected ? "" : "selected"}>Muscle group…</option>` : "") +
+    GROUPS.map(g => `<option ${g === selected ? "selected" : ""}>${g}</option>`).join("");
+}
+
+// Dropdown: Recent (last 10), then each muscle group sorted by most recent use
+function exerciseOptions(selectedId, isLog) {
+  const used = lastUsed();
+  const active = data.exercises.filter(x => !x.removed);
+  const recency = (a, b) => (used[b.id] || "").localeCompare(used[a.id] || "") || a.name.localeCompare(b.name);
+  const opt = x => `<option value="${x.id}">${esc(x.name)}</option>`;
+
+  let html = isLog ? `<option value="" disabled ${selectedId == null ? "selected" : ""}>Choose exercise…</option>` : "";
+  const recent = active.filter(x => used[x.id]).sort(recency).slice(0, RECENT_COUNT);
+  if (recent.length) html += `<optgroup label="Recent">${recent.map(opt).join("")}</optgroup>`;
+  for (const g of GROUPS) {
+    const list = active.filter(x => x.group === g).sort(recency);
+    if (list.length) html += `<optgroup label="${g}">${list.map(opt).join("")}</optgroup>`;
+  }
+  const current = exById(selectedId);
+  if (current && current.removed) html += `<optgroup label="Removed">${opt(current)}</optgroup>`;
+  if (isLog) html += `<optgroup label="—"><option value="new">+ New exercise…</option></optgroup>`;
+  return html;
+}
+
+function exerciseName(id) {
+  const ex = exById(id);
+  return ex ? ex.name : "Unknown exercise";
+}
+
+// =====================================================================
+// EXERCISE MANAGEMENT
+// =====================================================================
+function nameTaken(name, exceptId = null) {
+  return data.exercises.find(x => x.id !== exceptId && x.name.toLowerCase() === name.toLowerCase());
+}
+
+function addExercise(name, group) {   // caller must save()
+  name = name.trim();
+  if (!name) { alert("Enter a name."); return null; }
+  if (!GROUPS.includes(group)) { alert("Choose a muscle group."); return null; }
+  const clash = nameTaken(name);
+  if (clash) {
+    alert(clash.removed
+      ? `"${clash.name}" already exists but is removed. Restore it in the Exercises tab.`
+      : `"${clash.name}" already exists.`);
+    return null;
+  }
+  const ex = { id: data.nextId++, name, group, removed: false };
+  data.exercises.push(ex);
+  return ex;
+}
+
+// =====================================================================
+// ENTRY FORM (shared by the Log tab and the Edit sheet)
+// =====================================================================
+let pending = null;   // Log-tab entry that has no content yet (not saved)
+let editing = null;   // entry open in the Edit sheet
+
+const forms = {
+  log: {
+    el: "logForm", openW: new Set(),
+    entry() {
+      if (data.draftId != null) {
+        const draft = data.entries.find(e => e.id === data.draftId);
+        if (draft) return draft;
+        data.draftId = null;
+      }
+      return pending ??= newEntry();
+    }
+  },
+  edit: { el: "editForm", openW: new Set(), entry() { return editing; } }
+};
+
+function lastTimeHtml(e) {
+  const prev = data.entries
+    .filter(x => x.exerciseId === e.exerciseId && x.id !== e.id && filledSets(x).length)
+    .sort(byNewest)[0];
+  if (!prev) return `<div class="last empty">No previous entry for this exercise.</div>`;
+  const n = filledSets(prev).length;
+  return `<div class="last">
+      <div class="last-title">Last time · ${esc(fmtDay(prev.date))}</div>
+      <div class="last-main">${n} set${n === 1 ? "" : "s"} · ${fmtW(prev.weight)} · target ${prev.target ?? "–"}</div>
+      <div>Reps: ${esc(fmtReps(prev))}</div>
+      ${prev.note ? `<div class="last-note">“${esc(prev.note)}”</div>` : ""}
+    </div>`;
+}
+
+function formHtml(e, mode) {
+  const isLog = mode === "log";
+  const openW = forms[mode].openW;
+
+  let h = `<label class="field"><span>Exercise</span>
+      <select data-f="exercise">${exerciseOptions(e.exerciseId, isLog)}</select></label>`;
+
+  if (isLog) h += `
+    <div class="newex hidden" data-newex>
+      <input data-newname placeholder="New exercise name" maxlength="60" autocomplete="off">
+      <div class="row">
+        <select data-newgroup>${groupOptions(null, true)}</select>
+        <button class="btn" data-a="newAdd">Add</button>
+      </div>
+      <button class="btn ghost" data-a="newCancel">Cancel</button>
+    </div>`;
+
+  if (e.exerciseId == null) return h + `<p class="muted">Pick an exercise to start logging.</p>`;
+
+  if (isLog) h += lastTimeHtml(e);
+
+  h += `
+    <label class="field"><span>Date</span>
+      <input type="date" data-f="date" value="${e.date}"></label>
+    <div class="row">
+      <label class="field"><span>Weight (kg)</span>
+        <input class="big" data-f="weight" inputmode="decimal" autocomplete="off" placeholder="0 = BW" value="${e.weight ?? ""}"></label>
+      <label class="field"><span>Target reps</span>
+        <input class="big" data-f="target" inputmode="numeric" autocomplete="off" value="${e.target ?? ""}"></label>
+    </div>
+    <div class="label">Actual reps</div>`;
+
+  e.sets.forEach((s, i) => {
+    const open = openW.has(i) || s.weight != null;
+    h += `<div class="setrow">
+        <span class="setlabel">Set ${i + 1}</span>
+        <input data-f="reps" data-i="${i}" inputmode="numeric" autocomplete="off" placeholder="–" value="${s.reps ?? ""}">
+        <button class="icon ${open ? "on" : ""}" data-a="toggleW" data-i="${i}" aria-label="Different weight for this set">kg</button>
+        <button class="icon danger" data-a="removeSet" data-i="${i}" aria-label="Remove set">✕</button>
+      </div>`;
+    if (open) h += `<div class="setw">Weight for set ${i + 1}
+        <input data-f="setW" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="${e.weight ?? ""}" value="${s.weight ?? ""}"> kg</div>`;
+  });
+
+  h += `<button class="btn ghost" data-a="addSet">+ Add set</button>
+    <label class="field"><span>Note</span>
+      <input data-f="note" maxlength="200" placeholder="Optional" autocomplete="off" value="${esc(e.note)}"></label>`;
+
+  h += isLog
+    ? `<button class="btn primary" data-a="finish">Finish exercise</button>`
+    : `<button class="btn primary" data-a="done">Done</button>
+       <button class="btn danger wide" data-a="delete">Delete entry</button>`;
+  return h;
+}
+
+function renderForm(mode, focus) {
+  const f = forms[mode];
+  const e = f.entry();
+  const el = $(f.el);
+  if (!e) { el.innerHTML = ""; return; }
+  el.innerHTML = formHtml(e, mode);
+  el.querySelector('[data-f="exercise"]').value = e.exerciseId == null ? "" : String(e.exerciseId);
+  if (focus) { const target = focus(el); if (target) target.focus(); }
+}
+
+// Saves the entry. A new Log entry is only stored once it has real content.
+function persist(mode, e) {
+  if (mode === "log" && e.id == null) {
+    if (!hasContent(e)) return;
+    e.id = data.nextId++;
+    e.created = localTimestamp();
+    data.entries.push(e);
+    data.draftId = e.id;
+    pending = null;
+  }
+  save();
+}
+
+function bindForm(mode) {
+  const el = $(forms[mode].el);
+
+  // Typing: update data and save, without redrawing (keeps the keyboard open)
+  el.addEventListener("input", ev => {
+    const t = ev.target, f = t.dataset.f;
+    if (!f || f === "exercise" || f === "date") return;
+    const e = forms[mode].entry();
+    const i = Number(t.dataset.i);
+    if (f === "note") {
+      e.note = t.value;
+    } else {
+      const val = (f === "weight" || f === "setW") ? parseNum(t.value) : parseIntSafe(t.value);
+      t.classList.toggle("invalid", t.value.trim() !== "" && val == null);
+      if (f === "weight") e.weight = val;
+      else if (f === "target") e.target = val;
+      else if (f === "reps") e.sets[i].reps = val;
+      else if (f === "setW") e.sets[i].weight = val;
+    }
+    persist(mode, e);
+  });
+
+  // Dropdowns and the date picker
+  el.addEventListener("change", ev => {
+    const t = ev.target;
+    const e = forms[mode].entry();
+    if (t.dataset.f === "date") {
+      e.date = t.value || localDate();
+      persist(mode, e);
+    }
+    if (t.dataset.f === "exercise") {
+      if (t.value === "new") {
+        t.value = e.exerciseId == null ? "" : String(e.exerciseId);
+        el.querySelector("[data-newex]").classList.remove("hidden");
+        el.querySelector("[data-newname]").focus();
+        return;
+      }
+      e.exerciseId = Number(t.value);
+      persist(mode, e);
+      renderForm(mode);
+    }
+  });
+
+  // Buttons
+  el.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-a]");
+    if (!b) return;
+    ev.preventDefault();
+    const e = forms[mode].entry();
+    const i = Number(b.dataset.i);
+    const openW = forms[mode].openW;
+
+    switch (b.dataset.a) {
+      case "addSet":
+        e.sets.push({ reps: null, weight: null });
+        persist(mode, e);
+        renderForm(mode, root => [...root.querySelectorAll('[data-f="reps"]')].pop());
+        break;
+
+      case "removeSet":
+        if (e.sets.length <= 1) e.sets[0] = { reps: null, weight: null };
+        else e.sets.splice(i, 1);
+        openW.clear();   // overrides that have a value stay visible anyway
+        persist(mode, e);
+        renderForm(mode);
+        break;
+
+      case "toggleW":
+        if (openW.has(i) || e.sets[i].weight != null) {
+          openW.delete(i);
+          e.sets[i].weight = null;
+          persist(mode, e);
+          renderForm(mode);
+        } else {
+          openW.add(i);
+          renderForm(mode, root => root.querySelector(`[data-f="setW"][data-i="${i}"]`));
+        }
+        break;
+
+      case "newAdd": {
+        const ex = addExercise(el.querySelector("[data-newname]").value,
+                               el.querySelector("[data-newgroup]").value);
+        if (!ex) return;
+        e.exerciseId = ex.id;
+        persist(mode, e);
+        save("Exercise added ✓");
+        renderForm(mode);
+        break;
+      }
+
+      case "newCancel":
+        el.querySelector("[data-newex]").classList.add("hidden");
+        break;
+
+      case "finish":
+        if (!finishEntry(e)) return;
+        data.draftId = null;
+        pending = null;
+        openW.clear();
+        save("Exercise saved ✓");
+        renderLog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        break;
+
+      case "done":
+        closeEdit();
+        break;
+
+      case "delete":
+        if (!confirm("Delete this entry? This cannot be undone.")) return;
+        deleteEntry(e.id);
+        editing = null;
+        hideSheet();
+        save("Deleted");
+        renderAll();
+        break;
+    }
+  });
+}
+
+// =====================================================================
+// EDIT SHEET
+// =====================================================================
+function openEdit(id) {
+  if (id === data.draftId) { switchTab("log"); return; }   // in-progress entry lives in Log
+  const e = data.entries.find(x => x.id === id);
+  if (!e) return;
+  editing = e;
+  forms.edit.openW.clear();
+  renderForm("edit");
+  $("sheet").classList.remove("hidden");
+  document.querySelector(".sheet-card").scrollTop = 0;
+  document.body.classList.add("noscroll");
+}
+
+function closeEdit() {
+  if (editing && !finishEntry(editing)) return;
+  editing = null;
+  save();
+  hideSheet();
+  renderAll();
+}
+
+function hideSheet() {
+  $("sheet").classList.add("hidden");
+  document.body.classList.remove("noscroll");
+}
+
+// =====================================================================
+// TABS
+// =====================================================================
+function entryRow(e, showDate = false) {
+  const ex = exById(e.exerciseId);
+  const title = showDate ? fmtDay(e.date) : exerciseName(e.exerciseId);
+  return `<button class="entry" data-open="${e.id}">
+      <div><span class="entry-name">${esc(title)}</span>${showDate ? "" : tag(ex?.group)}${
+        e.id === data.draftId ? `<span class="tag draft">in progress</span>` : ""}</div>
+      <div class="entry-sum">${esc(summary(e))}</div>
+      ${e.note ? `<div class="entry-note">${esc(e.note)}</div>` : ""}
+    </button>`;
+}
+
+function renderLog() {
+  if (pending && pending.id == null && !hasContent(pending)) pending.date = localDate();  // day rollover
+  renderForm("log");
+  const today = localDate();
+  const list = data.entries.filter(e => e.date === today && e.id !== data.draftId).sort(byOldest);
+  $("todayList").innerHTML = list.length
+    ? list.map(e => entryRow(e)).join("")
+    : `<p class="muted small">Finished exercises will appear here.</p>`;
+}
+
+let histView = "date";
+let histEx = null;
+
+function renderHistory() {
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === histView));
+  const out = $("historyContent");
+  if (!data.entries.length) {
+    out.innerHTML = `<div class="card"><p class="muted">No workouts logged yet.</p></div>`;
+    return;
+  }
+
+  if (histView === "date") {
+    const days = {};
+    for (const e of data.entries) (days[e.date] ??= []).push(e);
+    out.innerHTML = Object.keys(days).sort().reverse().map(d => `
+      <div class="card">
+        <div class="day-title">${esc(fmtDay(d))}</div>
+        ${days[d].sort(byOldest).map(e => entryRow(e)).join("")}
+      </div>`).join("");
+    return;
+  }
+
+  // By exercise
+  const used = lastUsed();
+  const withEntries = data.exercises.filter(x => used[x.id]);
+  if (histEx == null || !used[histEx]) {
+    histEx = [...withEntries].sort((a, b) => used[b.id].localeCompare(used[a.id]))[0]?.id;
+  }
+  let opts = "";
+  for (const g of GROUPS) {
+    const list = withEntries.filter(x => x.group === g).sort((a, b) => a.name.localeCompare(b.name));
+    if (list.length) opts += `<optgroup label="${g}">${list.map(x =>
+      `<option value="${x.id}" ${x.id === histEx ? "selected" : ""}>${esc(x.name)}${x.removed ? " (removed)" : ""}</option>`
+    ).join("")}</optgroup>`;
+  }
+  const list = data.entries.filter(e => e.exerciseId === histEx).sort(byNewest);
+  out.innerHTML = `<div class="card">
+      <label class="field"><span>Exercise</span><select id="histExSelect">${opts}</select></label>
+      <p class="muted small">${list.length} session${list.length === 1 ? "" : "s"}</p>
+      ${list.map(e => entryRow(e, true)).join("")}
+    </div>`;
+  $("histExSelect").onchange = ev => { histEx = Number(ev.target.value); renderHistory(); };
+}
+
+function renderExercises() {
+  const active = data.exercises.filter(x => !x.removed);
+  const removed = data.exercises.filter(x => x.removed);
+
+  let h = `<div class="card">
+      <div class="label">Add exercise</div>
+      <input id="exNewName" placeholder="Name" maxlength="60" autocomplete="off">
+      <div class="row mt">
+        <select id="exNewGroup">${groupOptions(null, true)}</select>
+        <button class="btn" id="exAddBtn">Add</button>
+      </div>
+    </div>`;
+
+  for (const g of GROUPS) {
+    const list = active.filter(x => x.group === g).sort((a, b) => a.name.localeCompare(b.name));
+    h += `<div class="card">
+        <div class="group-head">${tag(g)} <span class="muted small">${list.length}</span></div>
+        ${list.length ? list.map(x => `
+          <div class="exrow">
+            <div class="exname">${esc(x.name)}</div>
+            <div class="exctrl">
+              <select class="small" data-exgroup="${x.id}">${groupOptions(x.group)}</select>
+              <button class="btn small" data-rename="${x.id}">Rename</button>
+              <button class="btn small danger" data-remove="${x.id}">Remove</button>
+            </div>
+          </div>`).join("") : `<p class="muted small">No exercises.</p>`}
+      </div>`;
+  }
+
+  if (removed.length) {
+    h += `<div class="card">
+        <div class="label">Removed (history kept)</div>
+        ${removed.map(x => `
+          <div class="exrow">
+            <div class="exname muted">${esc(x.name)} ${tag(x.group)}</div>
+            <div class="exctrl"><button class="btn small" data-restore="${x.id}">Restore</button></div>
+          </div>`).join("")}
+      </div>`;
+  }
+  $("exercisesContent").innerHTML = h;
+}
+
+function renderExport() {
+  const setCount = data.entries.reduce((n, e) => n + filledSets(e).length, 0);
+  const dates = data.entries.map(e => e.date).sort();
+  $("exportStats").textContent = data.entries.length
+    ? `${data.entries.length} entries · ${setCount} sets · ${dates[0]} to ${dates[dates.length - 1]}`
+    : "No data yet.";
+}
+
+const TAB_TITLES = { log: "Log", history: "History", exercises: "Exercises", export: "Export" };
+const TAB_RENDER = { log: renderLog, history: renderHistory, exercises: renderExercises, export: renderExport };
+let currentTab = "log";
+
+function switchTab(name) {
+  currentTab = name;
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  $("title").textContent = TAB_TITLES[name];
+  TAB_RENDER[name]();
+  window.scrollTo(0, 0);
+}
+function renderAll() { TAB_RENDER[currentTab](); }
+
+// =====================================================================
+// CSV EXPORT (long format: one row per set)
+// =====================================================================
+function buildCsv() {
+  const q = v => {
+    const s = v == null ? "" : String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const rows = ["date,entry_id,exercise,muscle_group,weight_kg,target_reps,set,actual_reps,note"];
+  for (const e of [...data.entries].sort(byOldest)) {
+    const ex = exById(e.exerciseId);
+    filledSets(e).forEach((s, i) => {
+      rows.push([e.date, e.id, ex?.name, ex?.group, effWeight(e, s), e.target, i + 1, s.reps, e.note]
+        .map(q).join(","));
+    });
+  }
+  return rows.join("\n");
+}
+
+function downloadCsv() {
+  const blob = new Blob([buildCsv()], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `workouts_${localDate()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Fallback for browsers that block the clipboard API
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    return ok;
+  }
+}
+
+// =====================================================================
+// WIRE EVERYTHING UP
+// =====================================================================
+bindForm("log");
+bindForm("edit");
+
+// Tap any saved entry to edit it
+document.addEventListener("click", ev => {
+  const row = ev.target.closest("[data-open]");
+  if (row) openEdit(Number(row.dataset.open));
+});
+
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { histView = b.dataset.view; renderHistory(); });
+
+$("sheetClose").onclick = closeEdit;
+$("sheet").onclick = ev => { if (ev.target.id === "sheet") closeEdit(); };
+
+$("csvBtn").onclick = downloadCsv;
+$("copyBtn").onclick = async () => {
+  flash(await copyText(buildCsv()) ? "CSV copied ✓" : "Copy failed");
+};
+
+// Exercises tab buttons
+$("exercisesContent").addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+
+  if (b.id === "exAddBtn") {
+    if (addExercise($("exNewName").value, $("exNewGroup").value)) {
+      save("Exercise added ✓");
+      renderExercises();
+    }
+    return;
+  }
+
+  const x = exById(Number(b.dataset.rename || b.dataset.remove || b.dataset.restore));
+  if (!x) return;
+
+  if (b.dataset.rename) {
+    const input = prompt("Rename exercise:", x.name);
+    if (input == null) return;
+    const name = input.trim();
+    if (!name || name === x.name) return;
+    const clash = nameTaken(name, x.id);
+    if (clash) { alert(`"${clash.name}" already exists.`); return; }
+    x.name = name;
+    save("Renamed ✓");
+  } else if (b.dataset.remove) {
+    if (!confirm(`Remove "${x.name}"?\n\nIt will be hidden from the exercise list. Its history is kept, and you can restore it later.`)) return;
+    x.removed = true;
+    save("Removed");
+  } else if (b.dataset.restore) {
+    x.removed = false;
+    save("Restored ✓");
+  }
+  renderExercises();
+});
+
+// Changing an exercise's muscle group
+$("exercisesContent").addEventListener("change", ev => {
+  const id = ev.target.dataset.exgroup;
+  if (!id) return;
+  exById(Number(id)).group = ev.target.value;
+  save();
+  renderExercises();
+});
+
+switchTab("log");
+</script>
+</body>
+</html>
